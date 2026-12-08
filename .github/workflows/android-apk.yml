@@ -1,17 +1,24 @@
 # Gera o APK do app a cada push (e sob demanda, na aba Actions).
 # O arquivo fica em: Actions → execução → Artifacts → "minhas-financas-apk".
+#
+# Com os segredos ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS e
+# ANDROID_KEY_PASSWORD cadastrados, sai um APK de produção sempre com a mesma assinatura
+# (cada versão instala por cima da anterior, sem perder dados). Sem eles, sai um APK de teste.
 name: APK Android
 
 on:
   push:
     paths-ignore:
-      - 'README.md'
+      - '**.md'
   workflow_dispatch:
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      VERSION_CODE: ${{ github.run_number }}
     steps:
       - uses: actions/checkout@v4
 
@@ -34,12 +41,34 @@ jobs:
       - name: Montar o app e copiar para o projeto Android
         run: npm run sync
 
-      - name: Compilar o APK
+      - name: Versão
+        run: echo "VERSION_NAME=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Compilar APK assinado (produção)
+        if: env.HAS_KEYSTORE == 'true'
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/app.keystore"
+          export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/app.keystore"
+          ./gradlew assembleRelease --no-daemon
+          mkdir -p ../out && cp app/build/outputs/apk/release/app-release.apk "../out/minhas-financas-${VERSION_NAME}-${VERSION_CODE}.apk"
+
+      - name: Compilar APK de teste (sem chave cadastrada)
+        if: env.HAS_KEYSTORE != 'true'
+        working-directory: android
+        run: |
+          echo "::warning::Segredos de assinatura não cadastrados: gerando APK de teste, que não instala por cima de versões anteriores."
+          # assembleRelease (sem assinatura) só confere que a versão de produção também compila
+          ./gradlew assembleDebug assembleRelease --no-daemon
+          mkdir -p ../out && cp app/build/outputs/apk/debug/app-debug.apk "../out/minhas-financas-${VERSION_NAME}-${VERSION_CODE}-teste.apk"
 
       - uses: actions/upload-artifact@v4
         with:
           name: minhas-financas-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: out/*.apk
           retention-days: 30
