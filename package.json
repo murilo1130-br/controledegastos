@@ -13,7 +13,7 @@
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run test:coverage && npm run build && npm run test:e2e",
     "sync": "npm run build && npx cap sync android",
-    "assets": "npx @capacitor/assets generate --android --assetPath resources --iconBackgroundColor '#0C0C0E' --iconBackgroundColorDark '#0C0C0E' --splashBackgroundColor '#0C0C0E' --splashBackgroundColorDark '#0C0C0E'"
+    "assets": "npx @capacitor/assets generate --android --assetPath resources --iconBackgroundColor '#04050A' --iconBackgroundColorDark '#04050A' --splashBackgroundColor '#04050A' --splashBackgroundColorDark '#04050A'"
   },
   "dependencies": {
     "@capacitor/android": "^9.1.1",

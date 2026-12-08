@@ -81,6 +81,7 @@ Severidade: **Crítica** (perda de dados ou app inutilizável), **Alta** (segura
 - **Calendário de outros meses:** o cartão mostra o mês e o total de despesas, com setas para ir e voltar (as setas mudam o mês do app inteiro, igual ao seletor do topo).
 - **Comparativo por dia da semana:** terceiro modo do primeiro gráfico. Soma o mês selecionado de domingo a sábado; a dica de cada barra diz quantas vezes aquele dia aparece no mês.
 - **Visual:** fundo **aurora** (arco de luz azul, brilho dourado e estrelas), com uma versão paisagem para telas largas; cartões **opacos**, contornos mais fortes e cores mais vivas. O contraste continua dentro do WCAG AA (verificado pelo axe).
+- **Ícone novo (Aurora + moeda):** a imagem ocupa o ícone inteiro, sem a borda escura; mascote maior, fundo aurora com horizonte iluminado, estrelas e uma moeda dourada. A tela de abertura do Android usa o mesmo ícone e o mesmo fundo escuro da animação, para emendar sem salto.
 - **Abertura animada (~1,5 s):** o arco de aurora se abre, o mascote pula, três moedas saltam e o nome do app aparece; depois a tela some e o conteúdo sobe. Não bloqueia toques (dá para usar o app durante a abertura), é ignorada por leitores de tela e não aparece para quem pediu movimento reduzido no sistema. Testada em `intro.spec.js`; nos demais testes ela é desligada para começarem com a tela pronta.
 
 ## Riscos que continuam

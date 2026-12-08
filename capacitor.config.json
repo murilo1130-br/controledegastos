@@ -2,7 +2,7 @@
   "appId": "com.controledegastos.app",
   "appName": "Minhas Finanças",
   "webDir": "dist",
-  "backgroundColor": "#0C0C0E",
+  "backgroundColor": "#04050A",
   "plugins": {
     "SystemBars": {
       "insetsHandling": "native",
