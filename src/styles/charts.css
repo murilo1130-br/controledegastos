@@ -1,0 +1,42 @@
+/* Gráficos, limites por categoria e botões segmentados */
+/* ================= GRÁFICOS ================= */
+.donut-box { position: relative; height: 220px; margin: 8px 0; }
+.donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+#donutTotalValue { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: #fff; margin-top: 2px; }
+.bar-box { position: relative; height: 250px; margin-top: 8px; }
+
+.ranking { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ranking > * + * { margin-top: 12px; }
+.rank-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
+.rank-name { display: flex; align-items: center; gap: 8px; color: var(--text); min-width: 0; }
+.rank-name span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+.rank-val { font-family: var(--font-display); font-weight: 500; color: #fff; white-space: nowrap; }
+.rank-pct { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); margin-left: 6px; }
+.bar-track { height: 4px; background: var(--charcoal); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.bar-fill { height: 100%; border-radius: 999px; }
+
+/* Limites por categoria */
+.limits { margin-top: 14px; }
+.limits > * + * { margin-top: 14px; }
+.limit-over, .limit-warn { margin: 5px 0 0; }
+.limit-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
+.limit-name { color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.limit-val { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+.limit-val span { color: var(--text-3); }
+.limit-track { height: 8px; border-radius: 999px; background: var(--charcoal); overflow: hidden; margin-top: 6px; }
+.limit-fill { height: 100%; border-radius: 999px; }
+.limit-over { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--critical); margin-top: 5px; }
+.limit-warn { color: var(--warn); }
+
+/* Controle segmentado */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button {
+  padding: 7px 10px; border-radius: 999px; white-space: nowrap;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3);
+}
+/* texto clareado 20% para contraste AA nos rótulos pequenos */
+.seg-soft button.is-active { background: var(--c-bg); color: color-mix(in srgb, var(--c) 80%, #fff); }
+.seg-solid button.is-active { background: var(--c); color: #0C0C0E; }
+.seg-solid button { padding: 10px; font-size: 11px; }
+.seg-wide { margin-top: 12px; }

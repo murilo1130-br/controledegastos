@@ -38,6 +38,10 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      # Não gera APK de código quebrado (os testes completos rodam no workflow "Qualidade")
+      - name: Lint e testes unitários
+        run: npm run lint && npm run test
+
       - name: Montar o app e copiar para o projeto Android
         run: npm run sync
 

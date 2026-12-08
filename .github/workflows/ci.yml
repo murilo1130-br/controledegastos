@@ -1,0 +1,47 @@
+# Qualidade a cada push: lint, testes unitários (com cobertura mínima), build e testes de ponta a ponta.
+# Se algo falhar, o relatório do Playwright (com prints da tela) fica em Artifacts → "relatorio-e2e".
+name: Qualidade
+
+on:
+  push:
+    paths-ignore:
+      - '**.md'
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testes unitários + cobertura
+        run: npm run test:coverage
+
+      - name: Build (arquivo único)
+        run: npm run build
+
+      - name: Navegador dos testes
+        run: npx playwright install --with-deps chromium
+
+      - name: Testes de ponta a ponta
+        run: npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: relatorio-e2e
+          path: playwright-report/
+          retention-days: 14

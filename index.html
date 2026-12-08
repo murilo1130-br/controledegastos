@@ -2,561 +2,19 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0C0C0E" />
   <meta name="color-scheme" content="dark" />
+  <meta name="description" content="Controle de gastos pessoal com orçamento, limites por categoria e um mascote que avisa quando as contas apertam." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Controle Financeiro</title>
-
-  <!-- Fontes embutidas (só os pesos usados): o app funciona sem internet -->
-  <link rel="stylesheet" href="assets/fonts/fonts.css" />
-
-  <!--
-    Tema "Grafite & Azul".
-    Otimizado para celular:
-      - CSS próprio (sem Tailwind em tempo de execução)
-      - Ícones em SVG embutido; mascote em WebP pequeno embutido
-      - Chart.js só é baixado quando a aba Gráficos é aberta
-      - Sem blur de fundo; animações curtas, só com transform/opacity, e que param sozinhas
-  -->
-  <style>
-    :root {
-      /* Superfícies (grafite) */
-      --bg: #0C0C0E;
-      --surface: #151518;
-      --panel: #1C1C20;
-      --sheet: #17171A;
-      --charcoal: #232328;
-      --line: rgba(255, 255, 255, 0.07);
-      --line-2: rgba(255, 255, 255, 0.13);
-
-      /* Texto */
-      --text: #ECECEE;
-      --text-2: #A1A1AA;
-      --text-3: #8A8A94;
-
-      /* Acento azul */
-      --accent: #3B82F6;          /* textos, linhas e ícones sobre o grafite */
-      --accent-strong: #2563EB;   /* botões preenchidos com texto branco */
-      --accent-soft: rgba(59, 130, 246, 0.12);
-
-      /* Tipos de lançamento (validados para daltonismo sobre o grafite) */
-      --income: #00A888;
-      --expense: #EB6263;
-      --invest: #9887EF;
-
-      /* Situação financeira (humor do mascote) */
-      --good: #22C55E;
-      --warn: #FBB315;
-      --serious: #F18A59;
-      --critical: #EF4444;
-
-      /* Movimento */
-      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --fast: 140ms;
-      --base: 220ms;
-
-      /* Tipografia */
-      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-      --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-
-    *, *::before, *::after { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      padding-bottom: calc(96px + var(--safe-bottom));
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 15px;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-user-select: none;
-      user-select: none;
-    }
-    body.no-scroll { overflow: hidden; }
-    input, select { -webkit-user-select: text; user-select: text; }
-    button, input, select { font: inherit; color: inherit; }
-    button { background: none; border: 0; padding: 0; cursor: pointer; }
-    h1, h2, h3, p { margin: 0; }
-    [hidden] { display: none !important; }
-    ::selection { background: var(--accent); color: #fff; }
-
-    .num { font-variant-numeric: tabular-nums; }
-    .i { width: 20px; height: 20px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-    .i-sm { width: 16px; height: 16px; }
-    .i-xs { width: 13px; height: 13px; }
-    .label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-3);
-    }
-    .wrap { max-width: 28rem; margin: 0 auto; padding: 0 16px; }
-
-    /* Feedback de toque leve (só transform = barato para a GPU) */
-    .press { transition: transform var(--fast) ease, background-color var(--fast) ease, border-color var(--fast) ease, color var(--fast) ease; }
-    .press:active { transform: scale(0.96); }
-
-    /* ================= CABEÇALHO ================= */
-    .app-header {
-      position: sticky; top: 0; z-index: 30;
-      background: rgba(12, 12, 14, 0.96);
-      border-bottom: 1px solid var(--line);
-      padding: 16px 0 12px;
-      padding-top: calc(16px + env(safe-area-inset-top, 0px));
-    }
-    .brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-mark { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); }
-    .brand h1 { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.02em; color: #fff; line-height: 1.1; }
-    .icon-btn {
-      width: 40px; height: 40px; border-radius: 12px;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: var(--panel); border: 1px solid var(--line); color: var(--text-2);
-    }
-    .icon-btn:active { color: var(--accent); border-color: var(--accent); }
-
-    .month-nav {
-      display: flex; align-items: center; justify-content: space-between;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px;
-    }
-    .month-nav button {
-      width: 36px; height: 36px; border-radius: 999px;
-      display: inline-flex; align-items: center; justify-content: center; color: var(--text-2);
-    }
-    .month-nav button:active { background: var(--charcoal); color: #fff; }
-    #currentMonthLabel { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; }
-
-    /* ================= CONTEÚDO ================= */
-    main.wrap { padding-top: 16px; }
-    .stack > * + * { margin-top: 16px; }
-    .tab-enter { animation: fadeUp var(--base) var(--ease-out); }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
-    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-    .card-title { font-family: var(--font-display); font-weight: 500; font-size: 16px; color: #fff; letter-spacing: -0.01em; }
-    .card-sub { font-size: 12px; color: var(--text-3); margin-top: 2px; }
-    .link-btn { font-size: 12px; font-weight: 600; color: var(--accent); padding: 4px 2px; white-space: nowrap; }
-
-    /* ================= MASCOTE ================= */
-    .mascot {
-      --mood: var(--text-3);
-      --mood-mix: 22%;
-      position: relative; overflow: hidden;
-      background-color: var(--surface);
-      background-image: linear-gradient(140deg, color-mix(in srgb, var(--mood) var(--mood-mix), var(--surface)) 0%, var(--surface) 68%);
-      border-color: color-mix(in srgb, var(--mood) 32%, transparent);
-      padding: 16px;
-    }
-    .mascot[data-mood="otimo"]    { --mood: var(--good); }
-    .mascot[data-mood="ok"]       { --mood: var(--accent); }
-    .mascot[data-mood="atencao"]  { --mood: var(--warn); }
-    .mascot[data-mood="estourou"] { --mood: var(--serious); --mood-mix: 30%; }
-    .mascot[data-mood="critico"]  { --mood: var(--critical); --mood-mix: 40%; }
-    .mascot.glow { animation: moodGlow 1.4s ease-in-out 2; }
-
-    .mascot-row { display: flex; align-items: flex-start; gap: 14px; }
-    .mascot-avatar {
-      position: relative; flex-shrink: 0;
-      width: 92px; height: 92px; border-radius: 999px; overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--mood) 55%, #fff) 0%, color-mix(in srgb, var(--mood) 70%, #000) 100%);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--mood) 45%, transparent), 0 10px 24px -8px color-mix(in srgb, var(--mood) 60%, transparent);
-      will-change: transform;
-    }
-    .mascot[data-mood="neutro"] .mascot-avatar { background: radial-gradient(circle at 50% 35%, #4A4A55, #232328); }
-    .mascot-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
-    .mascot-avatar img.busto { object-fit: contain; object-position: 50% 100%; transform: translateY(6px) scale(1.04); }
-    .mascot-talk { flex: 1; min-width: 0; padding-top: 2px; }
-
-    .mood-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-      color: var(--mood); background: color-mix(in srgb, var(--mood) 14%, transparent);
-      border: 1px solid color-mix(in srgb, var(--mood) 40%, transparent);
-      padding: 4px 9px; border-radius: 999px; margin-bottom: 8px;
-    }
-    .bubble {
-      position: relative; background: #fff; color: #17171A; border-radius: 16px; padding: 10px 12px;
-      font-size: 14px; font-weight: 500; line-height: 1.35;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-      transform-origin: 0 20px;
-    }
-    .bubble::before {
-      content: ''; position: absolute; left: -6px; top: 16px; width: 13px; height: 13px;
-      background: #fff; border-radius: 2px; transform: rotate(45deg);
-    }
-    .bubble.pop { animation: bubbleIn 280ms var(--ease-out) both; }
-    .bubble-hint { font-size: 10px; color: var(--text-3); margin-top: 6px; }
-
-    .meter { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
-    .meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .meter-top .num { font-family: var(--font-display); font-weight: 500; font-size: 13px; color: #fff; white-space: nowrap; }
-    .meter-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
-    .meter-track { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
-    .meter-fill { height: 100%; border-radius: 999px; background: var(--mood); transform-origin: left; transition: width 500ms var(--ease-out); }
-    .meter-pct {
-      font-family: var(--font-mono); font-size: 11px; color: var(--mood); white-space: nowrap;
-      background: color-mix(in srgb, var(--mood) 14%, transparent); border-radius: 999px; padding: 2px 8px;
-    }
-    .meter-hint { font-size: 12px; color: var(--text-2); margin-top: 8px; }
-    .meter-hint b { color: #fff; font-weight: 600; }
-
-    @keyframes mEnter  { from { opacity: 0; transform: translateY(14px) scale(0.9); } to { opacity: 1; transform: none; } }
-    @keyframes mHop    { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-9px); } 50% { transform: translateY(0); } 70% { transform: translateY(-4px); } }
-    @keyframes mTilt   { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg); } 65% { transform: rotate(4deg); } }
-    @keyframes mWiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
-    @keyframes mShake  { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-5px); } 30% { transform: translateX(5px); } 45% { transform: translateX(-4px); } 60% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
-    @keyframes mBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
-    @keyframes bubbleIn { from { opacity: 0; transform: translateY(4px) scale(0.94); } to { opacity: 1; transform: none; } }
-    @keyframes moodGlow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 32px -6px color-mix(in srgb, var(--mood) 70%, transparent); } }
-
-    /* ================= SALDO ================= */
-    .balance { padding: 18px; }
-    .balance-top { display: flex; justify-content: space-between; align-items: center; }
-    .status-pill {
-      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
-      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2);
-    }
-    .status-pill.pos { color: var(--good); border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); }
-    .status-pill.neg { color: var(--critical); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); }
-    #balanceValue {
-      font-family: var(--font-display); font-weight: 700; font-size: 34px; letter-spacing: -0.03em;
-      line-height: 1.1; margin-top: 6px; color: #fff; overflow-wrap: anywhere;
-    }
-    #balanceValue.neg { color: var(--critical); }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
-    .stat .label { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 0.1em; }
-    .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--c); flex-shrink: 0; }
-    .stat-value { font-family: var(--font-display); font-weight: 500; font-size: 14px; color: #fff; margin-top: 4px; overflow-wrap: anywhere; }
-
-    .t-receita { --c: var(--income); --c-bg: rgba(0, 168, 136, 0.13); }
-    .t-despesa { --c: var(--expense); --c-bg: rgba(235, 98, 99, 0.13); }
-    .t-investimento { --c: var(--invest); --c-bg: rgba(152, 135, 239, 0.14); }
-    .t-accent { --c: var(--accent); --c-bg: var(--accent-soft); }
-
-    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .section-title { border-left: 2px solid var(--accent); padding-left: 10px; color: var(--text-2); }
-
-    .select {
-      -webkit-appearance: none; appearance: none;
-      background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
-      border: 1px solid var(--line-2); border-radius: 999px;
-      padding: 7px 30px 7px 12px;
-      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text);
-      outline: none;
-    }
-    .select:focus { border-color: var(--accent); }
-
-    /* ================= ONDE MAIS GASTOU ================= */
-    .top-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
-    .top-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
-    .top-rank { position: relative; }
-    .top-badge {
-      width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
-      font-family: var(--font-mono); font-size: 12px; font-weight: 700;
-    }
-    .top-main { min-width: 0; }
-    .top-name { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .top-main .mini-track { margin-top: 7px; }
-    .top-end { text-align: right; }
-    .top-val { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: #fff; white-space: nowrap; }
-    .top-pct { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
-    .mini-track { height: 4px; border-radius: 999px; background: var(--charcoal); overflow: hidden; margin-top: 8px; }
-    .mini-fill { height: 100%; border-radius: 999px; }
-
-    /* ================= CALENDÁRIO DE GASTOS ================= */
-    .heat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
-    .heat-h { font-size: 10px; text-align: center; color: var(--text-3); font-weight: 600; padding-bottom: 2px; }
-    .heat-c {
-      aspect-ratio: 1; border-radius: 8px; position: relative;
-      display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px 5px;
-      font-family: var(--font-mono); font-size: 10px; color: var(--text-3);
-      background: var(--panel);
-    }
-    .heat-c.lv3, .heat-c.lv4 { color: #fff; }
-    .heat-c.fut { background: transparent; border: 1px dashed var(--line-2); color: rgba(138, 138, 148, 0.6); }
-    .heat-c.today { box-shadow: 0 0 0 2px var(--accent); }
-    .heat-legend { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--text-3); }
-    .heat-legend span { display: flex; gap: 3px; }
-    .heat-legend i { width: 14px; height: 8px; border-radius: 2px; }
-    .heat-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .fact { background: var(--panel); border-radius: 12px; padding: 10px 12px; }
-    .fact b { display: block; font-family: var(--font-display); font-weight: 500; font-size: 14px; color: #fff; margin-top: 2px; }
-
-    /* ================= LISTA DE LANÇAMENTOS ================= */
-    .tx-list > * + * { margin-top: 8px; }
-    .tx {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px 10px 10px;
-    }
-    .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .tx-date {
-      width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: var(--c-bg); color: var(--c); font-family: var(--font-mono); line-height: 1.05;
-    }
-    .tx-date b { font-size: 15px; font-weight: 500; }
-    .tx-date small { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
-    .tx-info { min-width: 0; }
-    .tx-cat { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-desc { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tx-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-    .tx-amount { font-family: var(--font-display); font-weight: 500; font-size: 14px; color: var(--c); }
-    .tx-del { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); }
-    .tx-del:active { color: var(--critical); background: rgba(239, 68, 68, 0.1); }
-
-    .empty {
-      text-align: center; padding: 28px 16px; border: 1px dashed var(--line-2); border-radius: 16px; background: rgba(255, 255, 255, 0.015);
-    }
-    .empty p { font-size: 14px; color: var(--text-2); }
-    .empty .label { display: block; margin-top: 6px; font-size: 10px; }
-
-    /* ================= GRÁFICOS ================= */
-    .donut-box { position: relative; height: 220px; margin: 8px 0; }
-    .donut-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
-    #donutTotalValue { font-family: var(--font-display); font-weight: 700; font-size: 17px; color: #fff; margin-top: 2px; }
-    .bar-box { position: relative; height: 250px; margin-top: 8px; }
-
-    .ranking { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
-    .ranking > * + * { margin-top: 12px; }
-    .rank-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; }
-    .rank-name { display: flex; align-items: center; gap: 8px; color: var(--text); min-width: 0; }
-    .rank-name span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .rank-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
-    .rank-val { font-family: var(--font-display); font-weight: 500; color: #fff; white-space: nowrap; }
-    .rank-pct { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); margin-left: 6px; }
-    .bar-track { height: 4px; background: var(--charcoal); border-radius: 999px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; border-radius: 999px; }
-
-    /* Limites por categoria */
-    .limits { margin-top: 14px; }
-    .limits > * + * { margin-top: 14px; }
-    .limit-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
-    .limit-name { color: var(--text); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .limit-val { font-size: 12px; color: var(--text-2); white-space: nowrap; }
-    .limit-val span { color: var(--text-3); }
-    .limit-track { height: 8px; border-radius: 999px; background: var(--charcoal); overflow: hidden; margin-top: 6px; }
-    .limit-fill { height: 100%; border-radius: 999px; }
-    .limit-over { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: var(--critical); margin-top: 5px; }
-    .limit-warn { color: var(--warn); }
-
-    /* Controle segmentado */
-    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
-    .seg button {
-      padding: 7px 10px; border-radius: 999px; white-space: nowrap;
-      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3);
-    }
-    .seg-soft button.is-active { background: var(--c-bg); color: var(--c); }
-    .seg-solid button.is-active { background: var(--c); color: #0C0C0E; }
-    .seg-solid button { padding: 10px; font-size: 11px; }
-    .seg-wide { margin-top: 12px; }
-
-    /* ================= BOTÃO FLUTUANTE (+) ================= */
-    .fab {
-      position: fixed; right: 20px; bottom: calc(80px + var(--safe-bottom)); z-index: 30;
-      width: 56px; height: 56px; border-radius: 18px;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--accent-strong); color: #fff;
-      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.06) inset;
-    }
-    .fab .i { width: 26px; height: 26px; stroke-width: 2.25; }
-    .fab:active { transform: scale(0.92); }
-
-    /* ================= NAVEGAÇÃO INFERIOR ================= */
-    .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
-      background: rgba(12, 12, 14, 0.97); border-top: 1px solid var(--line);
-      padding-bottom: var(--safe-bottom);
-    }
-    .bottom-nav .wrap { display: grid; grid-template-columns: 1fr 1fr; height: 64px; }
-    .nav-btn {
-      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3);
-      transition: color var(--fast) ease;
-    }
-    .nav-btn::before {
-      content: ''; position: absolute; top: -1px; left: 50%; width: 24px; height: 2px; margin-left: -12px;
-      background: var(--accent); border-radius: 0 0 2px 2px; transform: scaleX(0); transition: transform var(--base) var(--ease-out);
-    }
-    .nav-btn.is-active { color: var(--accent); }
-    .nav-btn.is-active::before { transform: scaleX(1); }
-
-    /* ================= BOTTOM SHEETS (MODAIS) ================= */
-    .sheet {
-      position: fixed; inset: 0; z-index: 50;
-      display: flex; align-items: flex-end; justify-content: center;
-      background: rgba(0, 0, 0, 0.72);
-      opacity: 0; transition: opacity var(--base) ease;
-    }
-    .sheet.open { opacity: 1; }
-    .sheet-panel {
-      width: 100%; max-width: 28rem; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
-      background: var(--sheet); border: 1px solid var(--line-2); border-bottom: 0; border-radius: 24px 24px 0 0;
-      padding: 10px 20px calc(20px + var(--safe-bottom));
-      transform: translateY(24px); transition: transform var(--base) var(--ease-out);
-    }
-    .sheet.open .sheet-panel { transform: none; }
-    .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--line-2); margin: 0 auto 14px; }
-    .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-    .sheet-title { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: -0.02em; color: #fff; }
-    .sheet-body > * + * { margin-top: 16px; }
-    @media (min-width: 640px) {
-      .sheet { align-items: center; padding: 16px; }
-      .sheet-panel { border-radius: 24px; border-bottom: 1px solid var(--line-2); }
-    }
-
-    /* Formulário */
-    .field .label { display: block; margin-bottom: 6px; font-size: 10px; }
-    .input {
-      width: 100%; background: #0A0A0C; border: 1px solid var(--line-2); border-radius: 12px;
-      padding: 12px 14px; font-size: 16px; color: #fff; outline: none;
-      transition: border-color var(--fast) ease, box-shadow var(--fast) ease;
-    }
-    .input::placeholder { color: var(--text-3); }
-    .input:focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .input-amount { font-family: var(--font-display); font-weight: 700; font-size: 26px; letter-spacing: -0.02em; padding: 10px 14px; }
-    select.input {
-      -webkit-appearance: none; appearance: none; padding-right: 38px;
-      background: #0A0A0C url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px;
-    }
-    input[type="date"].input { min-height: 48px; color-scheme: dark; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      border-radius: 999px; padding: 14px 18px;
-      font-family: var(--font-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase;
-    }
-    .btn-primary { width: 100%; background: var(--accent-strong); color: #fff; }
-    .btn-primary:active { background: #1D4ED8; }
-    .btn-ghost { background: var(--panel); border: 1px solid var(--line-2); color: var(--text); padding: 12px 14px; font-size: 11px; }
-    .btn-ghost:active { border-color: var(--accent); color: var(--accent); }
-    .btn-sm { padding: 10px 16px; }
-
-    .box { background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
-    .box-title { display: block; margin-bottom: 4px; font-size: 10px; }
-    .box-sub { font-size: 12px; color: var(--text-3); margin-bottom: 10px; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    .row .input { padding: 10px 12px; font-size: 16px; }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 180px; overflow-y: auto; padding: 2px; }
-    .chip {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: var(--panel); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 4px 4px 12px;
-      font-size: 12px; color: var(--text);
-    }
-    .chip em { font-style: normal; color: var(--text-3); }
-    .chip button { width: 24px; height: 24px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); }
-    .chip button:active { color: var(--critical); background: rgba(239, 68, 68, 0.12); }
-    .divider { border-top: 1px solid var(--line); padding-top: 16px; }
-
-    /* Aviso rápido (toast) */
-    .toast {
-      position: fixed; left: 50%; bottom: calc(150px + var(--safe-bottom)); z-index: 60;
-      transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
-      background: var(--panel); border: 1px solid var(--line-2); border-radius: 999px; padding: 9px 16px;
-      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #fff; white-space: nowrap;
-      transition: opacity var(--base) ease, transform var(--base) var(--ease-out);
-    }
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-    /* ================= RESPONSIVO ================= */
-    /* Celulares bem estreitos (ex.: 320–360px) */
-    @media (max-width: 360px) {
-      .wrap { padding: 0 12px; }
-      #balanceValue { font-size: 29px; }
-      .stat-value { font-size: 13px; }
-      .stats { gap: 6px; }
-      .seg button { padding: 7px 6px; letter-spacing: 0.04em; }
-      .seg-solid button { font-size: 10px; padding: 10px 4px; }
-      .sheet-panel { padding-left: 14px; padding-right: 14px; }
-      .grid-2 { grid-template-columns: 1fr; }
-      .mascot-avatar { width: 76px; height: 76px; }
-      .bubble { font-size: 13px; }
-      .top-row { gap: 10px; }
-    }
-
-    /* Tablet e computador: menu lateral, conteúdo em colunas */
-    @media (min-width: 768px) {
-      body { padding-bottom: 40px; padding-left: 96px; }
-      .wrap { max-width: 1080px; padding: 0 32px; }
-
-      .app-header { padding: 18px 0; }
-      .app-header .wrap { display: flex; align-items: center; gap: 16px; }
-      .brand-row { display: contents; }
-      .brand { order: 0; }
-      .month-nav { order: 1; margin-left: auto; width: 340px; }
-      .icon-btn { order: 2; }
-
-      .bottom-nav {
-        top: 0; right: auto; width: 96px;
-        border-top: 0; border-right: 1px solid var(--line);
-        padding: 104px 0 24px;
-      }
-      .bottom-nav .wrap { display: flex; flex-direction: column; gap: 8px; height: auto; max-width: none; padding: 0 12px; }
-      .nav-btn { height: 72px; border-radius: 14px; gap: 6px; }
-      .nav-btn.is-active { background: var(--accent-soft); }
-      .nav-btn::before { top: 50%; left: -12px; width: 2px; height: 28px; margin: -14px 0 0; border-radius: 0 2px 2px 0; transform: scaleY(0); }
-      .nav-btn.is-active::before { transform: scaleY(1); }
-
-      .fab { right: 32px; bottom: 32px; }
-      .toast { bottom: 110px; margin-left: 48px; }
-      main.wrap { padding-top: 24px; }
-
-      /* Resumo: mascote, saldo e análises à esquerda; lançamentos à direita */
-      #tab-resumo:not([hidden]) { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px; align-items: start; }
-      #tab-resumo > * { margin-top: 0 !important; }
-      .mascot-avatar { width: 104px; height: 104px; }
-
-      /* Gráficos: comparativo em largura total, limites e rosca lado a lado */
-      #tab-graficos:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
-      #tab-graficos > * { margin-top: 0 !important; }
-      #tab-graficos > .bars-card { grid-column: 1 / -1; }
-      .bar-box { height: 300px; }
-      .donut-box { height: 240px; }
-    }
-
-    /* Tablet em pé: uma coluna no resumo */
-    @media (min-width: 768px) and (max-width: 959px) {
-      #tab-resumo:not([hidden]) { grid-template-columns: 1fr; }
-    }
-
-    @media (min-width: 1280px) {
-      .wrap { max-width: 1200px; }
-      #balanceValue { font-size: 40px; }
-    }
-
-    /* Hover só em aparelhos com mouse (no celular não gasta nada) */
-    @media (hover: hover) {
-      .icon-btn:hover, .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
-      .month-nav button:hover { background: var(--charcoal); color: #fff; }
-      .tx-del:hover { color: var(--critical); }
-      .nav-btn:hover { color: var(--text); }
-      .nav-btn.is-active:hover { color: var(--accent); }
-      .btn-primary:hover { background: #3B74F0; }
-      .mascot-avatar:hover { filter: brightness(1.06); }
-    }
-
-    /* Respeita quem pediu menos movimento no sistema */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-    }
-  </style>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://localhost capacitor://localhost; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <title>Minhas Finanças</title>
 </head>
 <body>
 
   <!-- ================= ÍCONES (SVG EMBUTIDO, SEM DOWNLOAD) ================= -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
       <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
@@ -584,19 +42,19 @@
           <span class="brand-mark"></span>
           <div>
             <h1>Minhas Finanças</h1>
-            <span class="label" style="font-size:10px">Controle pessoal</span>
+            <span class="label label-xs">Controle pessoal</span>
           </div>
         </div>
-        <button onclick="openSettingsModal()" class="icon-btn press" title="Orçamento, limites, categorias e backup" aria-label="Configurações">
-          <svg class="i"><use href="#i-settings"/></svg>
+        <button type="button" data-action="open-settings" class="icon-btn press" title="Orçamento, limites, categorias e backup" aria-label="Configurações">
+          <svg class="i" aria-hidden="true"><use href="#i-settings"/></svg>
         </button>
       </div>
 
       <!-- Navegação de Mês -->
       <div class="month-nav">
-        <button onclick="changeMonth(-1)" class="press" aria-label="Mês anterior"><svg class="i"><use href="#i-chevron-left"/></svg></button>
-        <span id="currentMonthLabel"></span>
-        <button onclick="changeMonth(1)" class="press" aria-label="Próximo mês"><svg class="i"><use href="#i-chevron-right"/></svg></button>
+        <button type="button" data-action="month-prev" class="press" aria-label="Mês anterior"><svg class="i" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+        <span id="currentMonthLabel" aria-live="polite"></span>
+        <button type="button" data-action="month-next" class="press" aria-label="Próximo mês"><svg class="i" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
       </div>
     </div>
   </header>
@@ -605,27 +63,27 @@
   <main class="wrap">
 
     <!-- ABA 1: RESUMO -->
-    <section id="tab-resumo">
+    <section id="tab-resumo" aria-label="Resumo">
       <div class="stack">
 
         <!-- Mascote: humor muda conforme a situação do mês -->
-        <div id="mascotCard" class="card mascot" data-mood="neutro" aria-live="polite">
+        <div id="mascotCard" class="card mascot" data-mood="neutro">
           <div class="mascot-row">
-            <button id="mascotAvatar" class="mascot-avatar" onclick="nextPhrase()" aria-label="Mascote: toque para ver outra dica">
+            <button type="button" id="mascotAvatar" class="mascot-avatar" data-action="mascot-next" aria-label="Mascote: toque para ver outra dica">
               <img id="mascotImg" alt="" width="104" height="104" decoding="async" />
             </button>
             <div class="mascot-talk">
-              <span id="moodChip" class="mood-chip"><svg class="i i-xs"><use href="#i-wallet"/></svg><span>—</span></span>
-              <div id="bubble" class="bubble"><p id="bubbleText">…</p></div>
+              <span id="moodChip" class="mood-chip"><svg class="i i-xs" aria-hidden="true"><use href="#i-wallet"/></svg><span>—</span></span>
+              <div id="bubble" class="bubble" aria-live="polite"><p id="bubbleText">…</p></div>
             </div>
           </div>
           <div id="meter" class="meter" hidden>
             <div class="meter-top">
-              <span id="meterLabel" class="label" style="font-size:10px">Gasto x orçamento</span>
+              <span id="meterLabel" class="label label-xs">Gasto x orçamento</span>
               <span id="meterValue" class="num"></span>
             </div>
             <div class="meter-row">
-              <div class="meter-track"><div id="meterFill" class="meter-fill" style="width:0"></div></div>
+              <div class="meter-track" aria-hidden="true"><div id="meterFill" class="meter-fill" style="width:0"></div></div>
               <span id="meterPct" class="meter-pct num"></span>
             </div>
             <div id="meterHint" class="meter-hint"></div>
@@ -689,19 +147,19 @@
         <!-- Lançamentos -->
         <div class="section-head">
           <h2 class="label section-title">Lançamentos do mês</h2>
-          <select id="listFilterType" onchange="renderTransactions()" class="select" aria-label="Filtrar lançamentos">
+          <select id="listFilterType" class="select" aria-label="Filtrar lançamentos">
             <option value="todos">Todos</option>
             <option value="despesa">Despesas</option>
             <option value="receita">Receitas</option>
             <option value="investimento">Investimentos</option>
           </select>
         </div>
-        <div id="transactionsList" class="tx-list"></div>
+        <div id="transactionsList"></div>
       </div>
     </section>
 
     <!-- ABA 2: GRÁFICOS -->
-    <section id="tab-graficos" class="stack" hidden>
+    <section id="tab-graficos" class="stack" aria-label="Gráficos" hidden>
 
       <!-- Comparativo (meses ou semanas) -->
       <div class="card bars-card">
@@ -710,13 +168,13 @@
             <h2 class="card-title">Comparativo</h2>
             <p id="barSubtitle" class="card-sub">Últimos 6 meses</p>
           </div>
-          <div class="seg seg-soft" style="flex-shrink:0">
-            <button onclick="setBarMode('meses')" id="bm-meses" class="t-accent is-active press">Meses</button>
-            <button onclick="setBarMode('semanas')" id="bm-semanas" class="t-accent press">Semanas</button>
+          <div class="seg seg-soft" style="flex-shrink:0" role="group" aria-label="Período do comparativo">
+            <button type="button" data-action="bar-mode" data-mode="meses" id="bm-meses" class="t-accent is-active press" aria-pressed="true">Meses</button>
+            <button type="button" data-action="bar-mode" data-mode="semanas" id="bm-semanas" class="t-accent press" aria-pressed="false">Semanas</button>
           </div>
         </div>
         <div class="bar-box">
-          <canvas id="monthlyBarChart" aria-label="Gráfico de barras de receitas, despesas e investimentos" role="img"></canvas>
+          <canvas id="monthlyBarChart" role="img" aria-label="Comparativo de receitas, despesas e investimentos"></canvas>
         </div>
       </div>
 
@@ -727,7 +185,7 @@
             <h2 class="card-title">Limites por categoria</h2>
             <p class="card-sub">Quanto já foi de cada limite neste mês</p>
           </div>
-          <button class="link-btn press" onclick="openSettingsModal('limitsSection')">Editar</button>
+          <button type="button" class="link-btn press" data-action="open-settings" data-section="limitsSection">Editar</button>
         </div>
         <div id="limitsList" class="limits"></div>
       </div>
@@ -735,16 +193,16 @@
       <!-- Rosca por categoria -->
       <div class="card">
         <h2 class="card-title">Por categoria</h2>
-        <div class="seg seg-soft seg-wide" role="tablist">
-          <button onclick="setChartType('despesa')" id="btn-chart-despesa" class="t-despesa is-active press">Despesas</button>
-          <button onclick="setChartType('receita')" id="btn-chart-receita" class="t-receita press">Receitas</button>
-          <button onclick="setChartType('investimento')" id="btn-chart-investimento" class="t-investimento press">Invest.</button>
+        <div class="seg seg-soft seg-wide" role="group" aria-label="Tipo de lançamento do gráfico">
+          <button type="button" data-action="chart-type" data-type="despesa" id="btn-chart-despesa" class="t-despesa is-active press" aria-pressed="true">Despesas</button>
+          <button type="button" data-action="chart-type" data-type="receita" id="btn-chart-receita" class="t-receita press" aria-pressed="false">Receitas</button>
+          <button type="button" data-action="chart-type" data-type="investimento" id="btn-chart-investimento" class="t-investimento press" aria-pressed="false">Invest.</button>
         </div>
 
         <div class="donut-box">
           <canvas id="categoryDonutChart" aria-label="Gráfico de rosca por categoria" role="img"></canvas>
           <div class="donut-center">
-            <span class="label" style="font-size:10px">Total</span>
+            <span class="label label-xs">Total</span>
             <span id="donutTotalValue" class="num">R$ 0,00</span>
           </div>
         </div>
@@ -757,49 +215,50 @@
   </main>
 
   <!-- ================= BOTÃO FLUTUANTE (+) ================= -->
-  <button onclick="openAddModal()" class="fab press" aria-label="Novo lançamento">
-    <svg class="i"><use href="#i-plus"/></svg>
+  <button type="button" data-action="open-add" class="fab press" aria-label="Novo lançamento">
+    <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>
   </button>
 
   <!-- ================= BARRA DE NAVEGAÇÃO ================= -->
-  <nav class="bottom-nav">
+  <nav class="bottom-nav" aria-label="Seções">
     <div class="wrap">
-      <button onclick="switchTab('resumo')" id="nav-resumo" class="nav-btn is-active">
-        <svg class="i"><use href="#i-wallet"/></svg>
+      <button type="button" data-action="tab" data-tab="resumo" id="nav-resumo" class="nav-btn is-active" aria-current="page">
+        <svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg>
         <span>Resumo</span>
       </button>
-      <button onclick="switchTab('graficos')" id="nav-graficos" class="nav-btn">
-        <svg class="i"><use href="#i-pie"/></svg>
+      <button type="button" data-action="tab" data-tab="graficos" id="nav-graficos" class="nav-btn">
+        <svg class="i" aria-hidden="true"><use href="#i-pie"/></svg>
         <span>Gráficos</span>
       </button>
     </div>
   </nav>
 
   <!-- ================= MODAL: NOVA TRANSAÇÃO ================= -->
-  <div id="addModal" class="sheet" hidden onclick="if (event.target === this) closeAddModal()">
-    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+  <div id="addModal" class="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="addModalTitle" tabindex="-1">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <h3 id="addModalTitle" class="sheet-title">Novo lançamento</h3>
-        <button onclick="closeAddModal()" class="icon-btn press" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button>
+        <button type="button" data-action="close-sheet" data-sheet="addModal" class="icon-btn press" aria-label="Fechar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
 
       <div class="sheet-body">
-        <div class="seg seg-solid">
-          <button type="button" onclick="selectTxType('despesa')" id="type-despesa" class="t-despesa is-active press">Despesa</button>
-          <button type="button" onclick="selectTxType('receita')" id="type-receita" class="t-receita press">Receita</button>
-          <button type="button" onclick="selectTxType('investimento')" id="type-investimento" class="t-investimento press">Investimento</button>
+        <div class="seg seg-solid" role="group" aria-label="Tipo de lançamento">
+          <button type="button" data-action="tx-type" data-type="despesa" id="type-despesa" class="t-despesa is-active press" aria-pressed="true">Despesa</button>
+          <button type="button" data-action="tx-type" data-type="receita" id="type-receita" class="t-receita press" aria-pressed="false">Receita</button>
+          <button type="button" data-action="tx-type" data-type="investimento" id="type-investimento" class="t-investimento press" aria-pressed="false">Investimento</button>
         </div>
 
-        <form id="txForm" onsubmit="saveTransaction(event)" class="sheet-body">
+        <form id="txForm" class="sheet-body" novalidate>
           <div class="field">
             <label class="label" for="txAmount">Valor (R$)</label>
-            <input type="number" step="0.01" min="0.01" id="txAmount" required placeholder="0,00" inputmode="decimal" class="input input-amount num" />
+            <input type="number" step="0.01" min="0.01" max="999999999" id="txAmount" required placeholder="0,00" inputmode="decimal" class="input input-amount num" />
           </div>
 
           <div class="field">
             <label class="label" for="txCategory">Categoria</label>
             <select id="txCategory" required class="input"></select>
+            <p id="txCategoryEmpty" class="field-note" hidden>Nenhuma categoria deste tipo. Cadastre uma nas configurações.</p>
           </div>
 
           <div class="grid-2">
@@ -809,7 +268,7 @@
             </div>
             <div class="field">
               <label class="label" for="txDesc">Observação</label>
-              <input type="text" id="txDesc" placeholder="Ex: Mercado..." class="input" />
+              <input type="text" id="txDesc" placeholder="Ex: Mercado..." maxlength="80" class="input" />
             </div>
           </div>
 
@@ -820,12 +279,12 @@
   </div>
 
   <!-- ================= MODAL: CONFIGURAÇÕES ================= -->
-  <div id="settingsModal" class="sheet" hidden onclick="if (event.target === this) closeSettingsModal()">
-    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div id="settingsModal" class="sheet" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
         <h3 id="settingsTitle" class="sheet-title">Configurações</h3>
-        <button onclick="closeSettingsModal()" class="icon-btn press" aria-label="Fechar"><svg class="i"><use href="#i-x"/></svg></button>
+        <button type="button" data-action="close-sheet" data-sheet="settingsModal" class="icon-btn press" aria-label="Fechar"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
       </div>
 
       <div class="sheet-body">
@@ -834,8 +293,8 @@
           <label class="label box-title" for="budgetInput">Orçamento mensal</label>
           <p class="box-sub">Teto de despesas por mês. Sem orçamento, o mascote compara com a sua renda do mês.</p>
           <div class="row">
-            <input type="number" id="budgetInput" min="0" step="0.01" inputmode="decimal" placeholder="Ex: 5000" class="input" style="flex:1;min-width:0" />
-            <button onclick="saveBudget()" class="btn btn-primary btn-sm press" style="width:auto">Salvar</button>
+            <input type="number" id="budgetInput" min="0" max="999999999" step="0.01" inputmode="decimal" placeholder="Ex: 5000" class="input" style="flex:1;min-width:0" />
+            <button type="button" data-action="save-budget" class="btn btn-primary btn-sm press" style="width:auto">Salvar</button>
           </div>
         </div>
 
@@ -845,8 +304,8 @@
           <p class="box-sub">Defina um teto para as categorias que você quer vigiar.</p>
           <select id="limitCat" class="input" aria-label="Categoria do limite"></select>
           <div class="row" style="margin-top:8px">
-            <input type="number" id="limitValue" min="0" step="0.01" inputmode="decimal" placeholder="Limite (R$)" class="input" style="flex:1;min-width:0" />
-            <button onclick="saveLimit()" class="btn btn-primary btn-sm press" style="width:auto">Definir</button>
+            <input type="number" id="limitValue" min="0" max="999999999" step="0.01" inputmode="decimal" placeholder="Limite (R$)" aria-label="Valor do limite (R$)" class="input" style="flex:1;min-width:0" />
+            <button type="button" data-action="save-limit" class="btn btn-primary btn-sm press" style="width:auto">Definir</button>
           </div>
           <div id="limitsManager" class="chips" style="margin-top:10px"></div>
         </div>
@@ -860,16 +319,16 @@
               <option value="receita">Receita</option>
               <option value="investimento">Invest.</option>
             </select>
-            <input type="text" id="newCatName" placeholder="Nome..." class="input" style="flex:1;min-width:0" />
+            <input type="text" id="newCatName" placeholder="Nome..." maxlength="40" class="input" style="flex:1;min-width:0" />
           </div>
-          <button onclick="addCategory()" class="btn btn-primary btn-sm press" style="margin-top:10px">Adicionar</button>
+          <button type="button" data-action="add-category" class="btn btn-primary btn-sm press" style="margin-top:10px">Adicionar</button>
         </div>
 
         <!-- Lista de Categorias Atuais -->
         <div>
           <div class="section-head" style="margin-bottom:10px">
             <span class="label section-title">Cadastradas</span>
-            <select id="manageCatFilter" onchange="renderCategoryManager()" class="select" aria-label="Filtrar categorias">
+            <select id="manageCatFilter" class="select" aria-label="Filtrar categorias">
               <option value="despesa">Despesas</option>
               <option value="receita">Receitas</option>
               <option value="investimento">Investimentos</option>
@@ -883,12 +342,12 @@
           <span class="label section-title" style="display:block;margin-bottom:6px">Backup</span>
           <p class="box-sub">No app Android, seus dados também entram no backup automático do Google. Exporte um arquivo para guardar uma cópia ou levar para outro aparelho.</p>
           <div class="grid-2" style="gap:8px">
-            <button onclick="exportBackup()" class="btn btn-ghost press">
-              <svg class="i i-sm"><use href="#i-download"/></svg> Exportar
+            <button type="button" data-action="export" class="btn btn-ghost press">
+              <svg class="i i-sm" aria-hidden="true"><use href="#i-download"/></svg> Exportar
             </button>
             <label class="btn btn-ghost press" style="cursor:pointer">
-              <svg class="i i-sm"><use href="#i-upload"/></svg> Importar
-              <input type="file" accept=".json,application/json" onchange="importBackup(event)" hidden />
+              <svg class="i i-sm" aria-hidden="true"><use href="#i-upload"/></svg> Importar
+              <input type="file" id="importFile" accept=".json,application/json" hidden />
             </label>
           </div>
         </div>
@@ -896,1030 +355,23 @@
     </div>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <!-- ================= LÓGICA JAVASCRIPT ================= -->
-  <!-- capacitor-runtime -->
-  <script>
-    // 1. CATEGORIAS EXTRAÍDAS DA SUA PLANILHA
-    const DEFAULT_CATEGORIES = {
-      receita: ['Salário', 'Plantões', 'Outros'],
-      investimento: ['Caixinha', 'Previdência privada', 'Outros'],
-      despesa: [
-        'Seguro do carro', 'Estacionamento', 'Plano de saúde', 'Faculdade', 'Curso', 'IPVA',
-        'Luz', 'Água', 'Celular', 'Gás', 'Internet',
-        'Metrô', 'Ônibus', 'Uber', 'Combustível',
-        'Supermercado', 'Feira', 'Padaria',
-        'Medicamentos', 'Cabeleireiro', 'Academia',
-        'Médico', 'Dentista', 'Hospital', 'Mecanico', 'Casa', 'Material escolar',
-        'Viagens', 'Cinema/teatro', 'Socio e Ingresso Corinthians',
-        'Roupas', 'Calçados', 'Acessórios', 'Presentes', 'Fatura do cartão de crédito'
-      ]
-    };
-
-    // Cores dos gráficos (ordem fixa, testada para daltonismo sobre o grafite).
-    // As 7 maiores categorias ganham uma cor; o restante entra em "Outros" (cinza).
-    const CHART_COLORS = ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF'];
-    const OTHERS_COLOR = '#52525B';
-    const TYPE_COLORS = { receita: '#00A888', despesa: '#EB6263', investimento: '#9887EF' };
-    const CHART_JS_URL = 'assets/vendor/chart.umd.min.js'; // cópia local do Chart.js 4.4.1
-
-    // Imagens do mascote (WebP pequeno embutido, sem download extra)
-    const MASCOT = {
-      busto: 'data:image/webp;base64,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',
-      atencao: 'data:image/webp;base64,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',
-      estourou: 'data:image/webp;base64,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',
-      critico: 'data:image/webp;base64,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'
-    };
-
-    // 2. ARMAZENAMENTO
-    // Navegador: localStorage. App Android: armazenamento nativo do aparelho (Preferences),
-    // que entra no backup automático do Google. O localStorage fica como cópia local.
-    const STORE_KEYS = ['fin_transactions', 'fin_categories', 'fin_budget', 'fin_limits'];
-    const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-    const Native = IS_NATIVE ? {
-      Preferences: Capacitor.registerPlugin('Preferences'),
-      Filesystem: Capacitor.registerPlugin('Filesystem'),
-      Share: Capacitor.registerPlugin('Share'),
-      App: Capacitor.registerPlugin('App'),
-    } : null;
-
-    function parseJSON(text, fallback) {
-      if (text == null) return fallback;
-      try { const v = JSON.parse(text); return v == null ? fallback : v; } catch { return fallback; }
-    }
-
-    // Lê os dados salvos. No app, na primeira abertura, copia o que havia no localStorage.
-    async function loadStored() {
-      const raw = {};
-      STORE_KEYS.forEach(k => { raw[k] = localStorage.getItem(k); });
-      if (Native) {
-        try {
-          const got = await Promise.all(STORE_KEYS.map(key => Native.Preferences.get({ key })));
-          if (got.some(g => g.value != null)) {
-            STORE_KEYS.forEach((k, i) => { raw[k] = got[i].value; });
-          } else {
-            await Promise.all(STORE_KEYS.filter(k => raw[k] != null).map(k => Native.Preferences.set({ key: k, value: raw[k] })));
-          }
-        } catch (e) {
-          console.warn('Armazenamento nativo indisponível, usando o local', e);
-        }
-      }
-      return raw;
-    }
-
-    // Gravações nativas em fila, para nunca sobrescrever um dado novo com um antigo
-    let nativeWrites = Promise.resolve();
-    function writeStored(values) {
-      Object.entries(values).forEach(([k, v]) => localStorage.setItem(k, v));
-      if (Native) {
-        nativeWrites = nativeWrites
-          .then(() => Promise.all(Object.entries(values).map(([key, value]) => Native.Preferences.set({ key, value }))))
-          .catch(e => { console.warn(e); toast('Não foi possível salvar no aparelho'); });
-      }
-    }
-
-    // 3. ESTADO DA APLICAÇÃO
-    let transactions = [];
-    let categories = DEFAULT_CATEGORIES;
-    let budget = 0;       // orçamento mensal de despesas
-    let limits = {};      // { categoria: limite }
-    let selectedMonth = todayISO().slice(0, 7); // Formato YYYY-MM
-    let currentTxType = 'despesa';
-    let currentChartType = 'despesa';
-    let barMode = 'meses';
-
-    // Instâncias dos gráficos Chart.js
-    let donutChartInstance = null;
-    let barChartInstance = null;
-
-    // 4. INICIALIZAÇÃO
-    async function init() {
-      const raw = await loadStored();
-      transactions = parseJSON(raw.fin_transactions, []);
-      categories = parseJSON(raw.fin_categories, DEFAULT_CATEGORIES);
-      budget = Number(raw.fin_budget) || 0;
-      limits = parseJSON(raw.fin_limits, {});
-      if (Native) setupNativeApp();
-      renderAll(true);
-    }
-
-    // Botão "voltar" do Android: fecha a janela aberta, depois volta ao Resumo, depois minimiza
-    function setupNativeApp() {
-      Native.App.addListener('backButton', () => {
-        if (!document.getElementById('addModal').hidden) closeAddModal();
-        else if (!document.getElementById('settingsModal').hidden) closeSettingsModal();
-        else if (isChartsTabOpen()) switchTab('resumo');
-        else Native.App.minimizeApp();
-      });
-    }
-
-    function renderAll(animateMascot) {
-      updateMonthHeader();
-      renderMascot(animateMascot);
-      renderDashboard();
-      renderTopCategories();
-      renderHeatmap();
-      renderTransactions();
-      renderLimits();
-      if (isChartsTabOpen()) renderCharts();
-    }
-
-    function saveState() {
-      writeStored({
-        fin_transactions: JSON.stringify(transactions),
-        fin_categories: JSON.stringify(categories),
-        fin_budget: String(budget || 0),
-        fin_limits: JSON.stringify(limits),
-      });
-    }
-
-    function formatCurrency(val) {
-      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    // Data de hoje no fuso do aparelho (toISOString usa UTC e, à noite no Brasil, já mostraria o dia seguinte)
-    function todayISO() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    // Evita que textos digitados (ou de um backup) quebrem o HTML
-    function esc(str) {
-      return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    function icon(name, cls = 'i') {
-      return `<svg class="${cls}"><use href="#i-${name}"/></svg>`;
-    }
-
-    let toastTimer = null;
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-    }
-
-    function isChartsTabOpen() {
-      return !document.getElementById('tab-graficos').hidden;
-    }
-
-    function monthParts(monthStr = selectedMonth) {
-      const [year, month] = monthStr.split('-').map(Number);
-      return { year, month, days: new Date(year, month, 0).getDate() };
-    }
-
-    // 4. NAVEGAÇÃO ENTRE MESES E ABAS
-    function changeMonth(delta) {
-      const { year, month } = monthParts();
-      const date = new Date(year, month - 1 + delta, 1);
-      selectedMonth = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-      renderAll(true);
-    }
-
-    function updateMonthHeader() {
-      const { year, month } = monthParts();
-      document.getElementById('currentMonthLabel').textContent =
-        new Date(year, month - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(' de ', ' · ');
-    }
-
-    function switchTab(tab) {
-      const isResumo = tab === 'resumo';
-      const show = document.getElementById(isResumo ? 'tab-resumo' : 'tab-graficos');
-      const hide = document.getElementById(isResumo ? 'tab-graficos' : 'tab-resumo');
-      if (!show.hidden) return;
-
-      hide.hidden = true;
-      show.hidden = false;
-      show.classList.remove('tab-enter');
-      void show.offsetWidth; // reinicia a animação de entrada
-      show.classList.add('tab-enter');
-      window.scrollTo(0, 0);
-
-      document.getElementById('nav-resumo').classList.toggle('is-active', isResumo);
-      document.getElementById('nav-graficos').classList.toggle('is-active', !isResumo);
-
-      if (isResumo) renderMascot(true);
-      else renderCharts();
-    }
-
-    // 5. CÁLCULOS DO MÊS
-    function getMonthTransactions(monthStr = selectedMonth) {
-      return transactions.filter(t => t.date.startsWith(monthStr));
-    }
-
-    function monthTotals(monthStr = selectedMonth) {
-      const tx = getMonthTransactions(monthStr);
-      const sum = (type) => tx.filter(t => t.type === type).reduce((acc, t) => acc + t.amount, 0);
-      return { tx, income: sum('receita'), expense: sum('despesa'), invest: sum('investimento') };
-    }
-
-    function expensesByCategory(monthStr = selectedMonth) {
-      const grouped = {};
-      getMonthTransactions(monthStr).filter(t => t.type === 'despesa')
-        .forEach(t => { grouped[t.category] = (grouped[t.category] || 0) + t.amount; });
-      return grouped;
-    }
-
-    // 6. MASCOTE: HUMOR, FRASES E ANIMAÇÃO
-    const MOODS = {
-      // anim: [nome, duração (s), curva, atraso (s), repetições] — tudo para depois de poucos segundos
-      neutro:   { chip: 'Sem lançamentos',  icon: 'wallet', img: 'busto',    anim: [['mBreath', 3.2, 'ease-in-out', 0, 2]] },
-      otimo:    { chip: 'Economia ótima',   icon: 'check',  img: 'busto',    anim: [['mHop', 0.9, 'ease-out', 0, 1], ['mBreath', 3.2, 'ease-in-out', 0.9, 2]] },
-      ok:       { chip: 'Sob controle',     icon: 'shield', img: 'busto',    anim: [['mTilt', 1, 'ease-in-out', 0, 1], ['mBreath', 3.2, 'ease-in-out', 1, 2]] },
-      atencao:  { chip: 'Atenção',          icon: 'alert',  img: 'atencao',  anim: [['mWiggle', 0.8, 'ease-in-out', 0, 1], ['mBreath', 3.2, 'ease-in-out', 0.8, 2]] },
-      estourou: { chip: 'Limite estourado', icon: 'alert',  img: 'estourou', anim: [['mShake', 0.6, 'ease-in-out', 0, 2]] },
-      critico:  { chip: 'Alerta crítico',   icon: 'flame',  img: 'critico',  anim: [['mShake', 0.5, 'ease-in-out', 0, 3]] },
-    };
-    let phrases = [];
-    let phraseIdx = 0;
-
-    function buildMood() {
-      const { tx, income, expense, invest } = monthTotals();
-      const { year, month, days } = monthParts();
-      const isCurrent = selectedMonth === todayISO().slice(0, 7);
-      const daysLeft = isCurrent ? days - new Date().getDate() + 1 : 0;
-
-      const hasBudget = budget > 0;
-      const ref = hasBudget ? budget : income;
-      const refDe = hasBudget ? 'do orçamento' : 'da renda';
-      const refObj = hasBudget ? 'o orçamento' : 'a renda do mês';
-      const ratio = ref > 0 ? expense / ref : null;
-      const free = ref - expense;
-      const pct = ratio !== null ? `${Math.round(ratio * 100)}%` : '';
-      const perDay = daysLeft > 0 && free > 0 ? free / daysLeft : 0;
-
-      const spent = expensesByCategory();
-      const overCats = Object.entries(limits)
-        .map(([cat, lim]) => [cat, spent[cat] || 0, lim])
-        .filter(([, s, lim]) => lim > 0 && s > lim)
-        .sort((a, b) => (b[1] - b[2]) - (a[1] - a[2]));
-
-      let mood;
-      if (!tx.length) mood = 'neutro';
-      else if (ratio === null) mood = expense > 0 ? 'atencao' : 'otimo';
-      else if (ratio > 1.2) mood = 'critico';
-      else if (ratio > 1) mood = 'estourou';
-      else if (ratio >= 0.85) mood = 'atencao';
-      else if (ratio >= 0.6) mood = 'ok';
-      else mood = 'otimo';
-      if (overCats.length && (mood === 'otimo' || mood === 'ok')) mood = 'atencao';
-
-      const p = [];
-      const B = (v) => `<b>${formatCurrency(v)}</b>`;
-      const catOver = overCats.map(([cat, s, lim]) => `${esc(cat)} passou do limite em ${B(s - lim)}. Bora rever?`);
-      switch (mood) {
-        case 'neutro':
-          p.push('Bora começar? Toque no + e lance seu primeiro gasto.', 'Mês novinho! Vamos manter as contas em dia juntos.');
-          break;
-        case 'otimo':
-          if (ratio !== null) p.push(`Mandou bem! Ainda sobram ${B(free)} ${refDe}.`, `Assim que eu gosto: você usou só ${pct} ${refDe}.`);
-          if (perDay) p.push(`No ritmo certo: dá pra gastar ${B(perDay)} por dia até o fim do mês.`);
-          p.push(invest > 0 ? `E ainda separou ${B(invest)} pra investir. Orgulho!` : 'Economia em dia! Que tal investir uma parte?');
-          break;
-        case 'ok':
-          p.push(`Tudo sob controle: você usou ${pct} ${refDe}.`);
-          if (perDay) p.push(`Dá pra gastar ${B(perDay)} por dia até o fim do mês. Sem exagero, hein?`);
-          p.push(`Tá indo bem, mas fica de olho: restam ${B(free)}.`);
-          break;
-        case 'atencao':
-          p.push(...catOver);
-          if (ratio === null) p.push('Tem gasto, mas nenhuma receita lançada este mês. Cadê o salário?');
-          else {
-            p.push(`Opa! Já foi ${pct} ${refDe}. Segura a onda!`);
-            if (free > 0) p.push(`Calma lá... restam só ${B(free)}${perDay ? `, uns ${B(perDay)} por dia` : ''}.`);
-          }
-          break;
-        case 'estourou':
-          p.push(`Sério?! Você estourou ${refObj} em ${B(-free)}.`, 'Mais um gasto? Hora de cortar o supérfluo!', ...catOver);
-          break;
-        case 'critico':
-          p.push(`ALERTA! Você já gastou ${pct} ${refDe}!`, `Assim não dá! São ${B(-free)} acima do limite.`, 'Para tudo! Nada de compra por impulso até o mês virar.', ...catOver);
-          break;
-      }
-
-      // Medidor de orçamento
-      let meter = null;
-      if (ref > 0 && tx.length) {
-        let hint;
-        if (free < 0) hint = `Você excedeu ${hasBudget ? 'o teto mensal' : 'a renda do mês'} em ${B(-free)}`;
-        else if (daysLeft > 0) hint = `Restam ${B(free)} · ${daysLeft} ${daysLeft === 1 ? 'dia' : 'dias'} até o fim do mês`;
-        else hint = `Sobraram ${B(free)} ${refDe}`;
-        if (!hasBudget) hint += ` · <button class="link-btn" style="padding:0" onclick="openSettingsModal('budgetSection')">Definir orçamento</button>`;
-        meter = {
-          label: hasBudget ? 'Gasto x orçamento' : 'Gasto x renda',
-          value: `${formatCurrency(expense)} / ${formatCurrency(ref)}`,
-          pct, fill: Math.min(ratio, 1) * 100, hint
-        };
-      }
-      return { mood, phrases: p, meter };
-    }
-
-    function renderMascot(animate) {
-      const { mood, phrases: list, meter } = buildMood();
-      const card = document.getElementById('mascotCard');
-      const cfg = MOODS[mood];
-      const changed = card.dataset.mood !== mood;
-      card.dataset.mood = mood;
-
-      const img = document.getElementById('mascotImg');
-      const src = MASCOT[cfg.img];
-      if (img.getAttribute('src') !== src) img.src = src;
-      img.className = cfg.img === 'busto' ? 'busto' : '';
-
-      document.getElementById('moodChip').innerHTML = `${icon(cfg.icon, 'i i-xs')}<span>${cfg.chip}</span>`;
-
-      phrases = list;
-      phraseIdx = 0;
-      showPhrase();
-
-      const meterEl = document.getElementById('meter');
-      meterEl.hidden = !meter;
-      if (meter) {
-        document.getElementById('meterLabel').textContent = meter.label;
-        document.getElementById('meterValue').textContent = meter.value;
-        document.getElementById('meterPct').textContent = meter.pct;
-        document.getElementById('meterFill').style.width = `${meter.fill}%`;
-        document.getElementById('meterHint').innerHTML = meter.hint;
-      }
-
-      if (animate || changed) playMascot(mood);
-    }
-
-    function playMascot(mood) {
-      const av = document.getElementById('mascotAvatar');
-      const card = document.getElementById('mascotCard');
-      av.style.animation = 'none';
-      card.classList.remove('glow');
-      void av.offsetWidth;
-      const enter = 0.45; // o humor só começa depois da entrada
-      av.style.animation = [`mEnter ${enter}s cubic-bezier(0.16, 1, 0.3, 1) both`,
-        ...MOODS[mood].anim.map(([name, dur, ease, delay, count]) => `${name} ${dur}s ${ease} ${(delay + enter).toFixed(2)}s ${count}`)].join(', ');
-      if (mood === 'critico' || mood === 'estourou') {
-        void card.offsetWidth;
-        card.classList.add('glow');
-      }
-    }
-
-    function showPhrase() {
-      const bubble = document.getElementById('bubble');
-      document.getElementById('bubbleText').innerHTML = phrases[phraseIdx % phrases.length] || '';
-      bubble.classList.remove('pop');
-      void bubble.offsetWidth;
-      bubble.classList.add('pop');
-    }
-
-    // Toque no mascote: próxima frase e um pulinho
-    function nextPhrase() {
-      if (phrases.length > 1) phraseIdx = (phraseIdx + 1) % phrases.length;
-      showPhrase();
-      const av = document.getElementById('mascotAvatar');
-      av.style.animation = 'none';
-      void av.offsetWidth;
-      av.style.animation = 'mHop 0.6s ease-out 1';
-    }
-
-    // 7. DASHBOARD, ONDE MAIS GASTOU, CALENDÁRIO E LISTA
-    function renderDashboard() {
-      const { tx, income, expense, invest } = monthTotals();
-      const balance = income - expense - invest;
-
-      document.getElementById('incomeValue').textContent = formatCurrency(income);
-      document.getElementById('expenseValue').textContent = formatCurrency(expense);
-      document.getElementById('investValue').textContent = formatCurrency(invest);
-
-      const balEl = document.getElementById('balanceValue');
-      balEl.textContent = formatCurrency(balance);
-      balEl.classList.toggle('neg', balance < 0);
-
-      const status = document.getElementById('balanceStatus');
-      if (tx.length === 0) {
-        status.textContent = 'Sem dados';
-        status.className = 'status-pill';
-      } else if (balance >= 0) {
-        status.textContent = 'Positivo';
-        status.className = 'status-pill pos';
-      } else {
-        status.textContent = 'Negativo';
-        status.className = 'status-pill neg';
-      }
-    }
-
-    function renderTopCategories() {
-      const el = document.getElementById('topCats');
-      const entries = Object.entries(expensesByCategory()).sort((a, b) => b[1] - a[1]);
-      const total = entries.reduce((s, e) => s + e[1], 0);
-      if (!entries.length) {
-        el.innerHTML = `<div class="empty" style="margin-top:12px;padding:18px"><p>Nenhuma despesa neste mês.</p></div>`;
-        return;
-      }
-      el.innerHTML = `<div class="top-list">${entries.slice(0, 3).map(([cat, val], i) => {
-        const color = CHART_COLORS[i];
-        const pct = (val / total) * 100;
-        const initials = cat.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '•';
-        return `
-          <div class="top-row">
-            <div class="top-badge" style="background:color-mix(in srgb,${color} 20%,transparent);color:${color}">${esc(initials)}</div>
-            <div class="top-main">
-              <div class="top-name" title="${esc(cat)}">${esc(cat)}</div>
-              <div class="mini-track"><div class="mini-fill" style="width:${pct}%;background:${color}"></div></div>
-            </div>
-            <div class="top-end">
-              <div class="top-val num">${formatCurrency(val)}</div>
-              <div class="top-pct">${pct.toFixed(0)}% das despesas</div>
-            </div>
-          </div>`;
-      }).join('')}</div>`;
-    }
-
-    function renderHeatmap() {
-      const { year, month, days } = monthParts();
-      const isCurrent = selectedMonth === todayISO().slice(0, 7);
-      const today = new Date().getDate();
-      const daily = new Array(days + 1).fill(0);
-      const counts = new Array(days + 1).fill(0);
-      getMonthTransactions().filter(t => t.type === 'despesa').forEach(t => {
-        const d = Number(t.date.slice(8, 10));
-        daily[d] += t.amount; counts[d]++;
-      });
-      const max = Math.max(...daily);
-      const firstWeekday = new Date(year, month - 1, 1).getDay();
-      const mix = [0, 30, 55, 78, 100];
-
-      let html = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map(d => `<div class="heat-h">${d}</div>`).join('');
-      html += '<div></div>'.repeat(firstWeekday);
-      for (let d = 1; d <= days; d++) {
-        const v = daily[d];
-        const fut = isCurrent && d > today;
-        const lv = v > 0 && max > 0 ? Math.min(4, 1 + Math.floor(Math.sqrt(v / max) * 3.999)) : 0;
-        const bg = lv ? `background:color-mix(in srgb,var(--accent) ${mix[lv]}%,var(--panel))` : '';
-        html += `<button class="heat-c lv${lv}${fut ? ' fut' : ''}${isCurrent && d === today ? ' today' : ''}" style="${fut ? '' : bg}"
-          onclick="showDay(${d})" aria-label="Dia ${d}: ${formatCurrency(v)}">${d}</button>`;
-      }
-      document.getElementById('heatmap').innerHTML = html;
-
-      // Destaques do calendário
-      const elapsed = isCurrent ? today : days;
-      let topDay = 0;
-      for (let d = 1; d <= days; d++) if (daily[d] > (daily[topDay] || 0)) topDay = d;
-      let zeroDays = 0;
-      for (let d = 1; d <= elapsed; d++) if (!daily[d]) zeroDays++;
-      document.getElementById('heatFacts').innerHTML = `
-        <div class="fact"><span class="label" style="font-size:9px">Dia mais caro</span><b class="num">${topDay ? `${String(topDay).padStart(2, '0')} · ${formatCurrency(daily[topDay])}` : '—'}</b></div>
-        <div class="fact"><span class="label" style="font-size:9px">Dias sem gastar</span><b class="num">${zeroDays} de ${elapsed}</b></div>`;
-    }
-
-    function showDay(d) {
-      const date = `${selectedMonth}-${String(d).padStart(2, '0')}`;
-      const items = transactions.filter(t => t.date === date && t.type === 'despesa');
-      const total = items.reduce((s, t) => s + t.amount, 0);
-      toast(items.length ? `Dia ${d}: ${formatCurrency(total)} em ${items.length} ${items.length === 1 ? 'gasto' : 'gastos'}` : `Dia ${d}: nenhum gasto`);
-    }
-
-    function renderTransactions() {
-      const filter = document.getElementById('listFilterType').value;
-      const listEl = document.getElementById('transactionsList');
-      let monthTx = getMonthTransactions().sort((a, b) => b.date.localeCompare(a.date));
-
-      if (filter !== 'todos') {
-        monthTx = monthTx.filter(t => t.type === filter);
-      }
-
-      if (monthTx.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty">
-            <p>Nenhum lançamento neste período.</p>
-            <span class="label">Toque no + para adicionar</span>
-          </div>`;
-        return;
-      }
-
-      const signMap = { receita: '+', despesa: '−', investimento: '•' };
-
-      listEl.innerHTML = monthTx.map(t => {
-        const [y, m, d] = t.date.split('-').map(Number);
-        const weekday = new Date(y, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '');
-        return `
-          <div class="tx t-${esc(t.type)}">
-            <div class="tx-left">
-              <div class="tx-date"><b>${String(d).padStart(2, '0')}</b><small>${esc(weekday)}</small></div>
-              <div class="tx-info">
-                <div class="tx-cat">${esc(t.category)}</div>
-                ${t.desc ? `<div class="tx-desc">${esc(t.desc)}</div>` : ''}
-              </div>
-            </div>
-            <div class="tx-right">
-              <span class="tx-amount num">${signMap[t.type] || ''} ${formatCurrency(t.amount)}</span>
-              <button onclick="deleteTransaction('${esc(t.id)}')" class="tx-del press" aria-label="Excluir lançamento">
-                ${icon('trash', 'i i-sm')}
-              </button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    // 8. LIMITES POR CATEGORIA
-    function renderLimits() {
-      const el = document.getElementById('limitsList');
-      const spent = expensesByCategory();
-      const rows = Object.entries(limits)
-        .filter(([, lim]) => lim > 0)
-        .map(([cat, lim]) => ({ cat, lim, val: spent[cat] || 0 }))
-        .sort((a, b) => b.val / b.lim - a.val / a.lim);
-
-      if (!rows.length) {
-        el.innerHTML = `<div class="empty" style="padding:18px"><p>Nenhum limite definido ainda.</p>
-          <button class="link-btn press" style="margin-top:6px" onclick="openSettingsModal('limitsSection')">Definir limites</button></div>`;
-        return;
-      }
-
-      el.innerHTML = rows.map(({ cat, lim, val }) => {
-        const p = val / lim;
-        const color = p > 1 ? 'var(--critical)' : p >= 0.8 ? 'var(--warn)' : 'var(--accent)';
-        const note = p > 1
-          ? `<div class="limit-over">${icon('alert', 'i i-xs')} Acima do limite em ${formatCurrency(val - lim)}</div>`
-          : p >= 0.8 ? `<div class="limit-over limit-warn">${icon('alert', 'i i-xs')} ${Math.round(p * 100)}% usado · restam ${formatCurrency(lim - val)}</div>` : '';
-        return `
-          <div>
-            <div class="limit-top">
-              <span class="limit-name">${esc(cat)}</span>
-              <span class="limit-val num">${formatCurrency(val)} <span>/ ${formatCurrency(lim)}</span></span>
-            </div>
-            <div class="limit-track"><div class="limit-fill" style="width:${Math.min(p, 1) * 100}%;background:${color}"></div></div>
-            ${note}
-          </div>`;
-      }).join('');
-    }
-
-    // 9. MODAIS (BOTTOM SHEET) COM ANIMAÇÃO LEVE
-    function openSheet(id) {
-      const el = document.getElementById(id);
-      el.hidden = false;
-      document.body.classList.add('no-scroll');
-      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
-    }
-
-    function closeSheet(id, after) {
-      const el = document.getElementById(id);
-      if (el.hidden) return;
-      el.classList.remove('open');
-      setTimeout(() => {
-        el.hidden = true;
-        if (!document.querySelector('.sheet.open')) document.body.classList.remove('no-scroll');
-        if (after) after();
-      }, 220);
-    }
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') { closeAddModal(); closeSettingsModal(); }
-    });
-
-    // 10. MODAL DE ADICIONAR TRANSAÇÃO
-    function openAddModal() {
-      document.getElementById('txDate').value = todayISO();
-      selectTxType('despesa');
-      openSheet('addModal');
-    }
-
-    function closeAddModal() {
-      closeSheet('addModal', () => document.getElementById('txForm').reset());
-    }
-
-    function selectTxType(type) {
-      currentTxType = type;
-      ['despesa', 'receita', 'investimento'].forEach(t => {
-        document.getElementById(`type-${t}`).classList.toggle('is-active', t === type);
-      });
-
-      const selectEl = document.getElementById('txCategory');
-      selectEl.innerHTML = (categories[type] || [])
-        .map(cat => `<option value="${esc(cat)}">${esc(cat)}</option>`)
-        .join('');
-    }
-
-    function saveTransaction(e) {
-      e.preventDefault();
-      const amount = parseFloat(document.getElementById('txAmount').value);
-      const category = document.getElementById('txCategory').value;
-      const date = document.getElementById('txDate').value;
-      const desc = document.getElementById('txDesc').value.trim();
-
-      if (!amount || !category || !date) return;
-
-      transactions.push({
-        id: Date.now().toString(),
-        type: currentTxType,
-        amount,
-        category,
-        date,
-        desc
-      });
-
-      saveState();
-      selectedMonth = date.slice(0, 7);
-      renderAll(true);
-      closeAddModal();
-      toast('Lançamento salvo');
-    }
-
-    function deleteTransaction(id) {
-      transactions = transactions.filter(t => t.id !== id);
-      saveState();
-      renderAll(false);
-    }
-
-    // 11. GRÁFICOS (SEU AMIGO PODE CUSTOMIZAR AQUI FACILMENTE)
-    // O Chart.js só é baixado na primeira vez que a aba Gráficos é aberta.
-    let chartJsPromise = null;
-    function loadChartJs() {
-      if (window.Chart) return Promise.resolve();
-      if (!chartJsPromise) {
-        chartJsPromise = new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = CHART_JS_URL;
-          s.onload = () => { applyChartDefaults(); resolve(); };
-          s.onerror = () => { chartJsPromise = null; reject(); };
-          document.head.appendChild(s);
-        });
-      }
-      return chartJsPromise;
-    }
-
-    function applyChartDefaults() {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
-      Chart.defaults.color = '#A1A1AA';
-      Chart.defaults.animation = reduce ? false : { duration: 350, easing: 'easeOutQuart' };
-      Object.assign(Chart.defaults.plugins.tooltip, {
-        backgroundColor: 'rgba(21, 21, 24, 0.97)',
-        borderColor: '#33333A',
-        borderWidth: 1,
-        titleColor: '#FFFFFF',
-        bodyColor: '#ECECEE',
-        titleFont: { family: "'JetBrains Mono', monospace", size: 11, weight: '500' },
-        bodyFont: { family: "'Inter', system-ui, sans-serif", size: 12 },
-        padding: 10,
-        cornerRadius: 8,
-        boxPadding: 4,
-        usePointStyle: true
-      });
-    }
-
-    function setChartType(type) {
-      currentChartType = type;
-      ['despesa', 'receita', 'investimento'].forEach(t => {
-        document.getElementById(`btn-chart-${t}`).classList.toggle('is-active', t === type);
-      });
-      if (window.Chart) renderCategoryDonut();
-    }
-
-    function setBarMode(mode) {
-      barMode = mode;
-      ['meses', 'semanas'].forEach(m => document.getElementById(`bm-${m}`).classList.toggle('is-active', m === mode));
-      if (window.Chart) renderMonthlyBarChart();
-    }
-
-    function renderCharts() {
-      loadChartJs()
-        .then(() => {
-          renderCategoryDonut();
-          renderMonthlyBarChart();
-        })
-        .catch(() => toast('Não foi possível carregar os gráficos'));
-    }
-
-    function renderCategoryDonut() {
-      const monthTx = getMonthTransactions().filter(t => t.type === currentChartType);
-      const total = monthTx.reduce((acc, t) => acc + t.amount, 0);
-      document.getElementById('donutTotalValue').textContent = formatCurrency(total);
-
-      // Agrupa e ordena categorias do maior para o menor
-      const grouped = {};
-      monthTx.forEach(t => {
-        grouped[t.category] = (grouped[t.category] || 0) + t.amount;
-      });
-      const sortedEntries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
-
-      // Até 7 fatias com cor própria; o resto vira "Outros"
-      const top = sortedEntries.slice(0, CHART_COLORS.length);
-      const rest = sortedEntries.slice(CHART_COLORS.length);
-      const restTotal = rest.reduce((s, e) => s + e[1], 0);
-      const labels = top.map(e => e[0]);
-      const values = top.map(e => e[1]);
-      const colors = top.map((_, i) => CHART_COLORS[i]);
-      if (restTotal > 0) { labels.push('Outros'); values.push(restTotal); colors.push(OTHERS_COLOR); }
-
-      const hasData = values.length > 0;
-      const data = {
-        labels: hasData ? labels : ['Sem dados'],
-        datasets: [{
-          data: hasData ? values : [1],
-          backgroundColor: hasData ? colors : ['#232328'],
-          borderWidth: 2,
-          borderColor: '#151518',
-          hoverOffset: 4,
-          borderRadius: 3
-        }]
-      };
-
-      if (donutChartInstance) {
-        donutChartInstance.data = data;
-        donutChartInstance.options.plugins.tooltip.enabled = hasData;
-        donutChartInstance.update();
-      } else {
-        donutChartInstance = new Chart(document.getElementById('categoryDonutChart'), {
-          type: 'doughnut',
-          data,
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '72%',
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                enabled: hasData,
-                callbacks: {
-                  label: (context) => {
-                    const sum = context.dataset.data.reduce((s, v) => s + v, 0);
-                    const val = context.parsed;
-                    const pct = sum > 0 ? ((val / sum) * 100).toFixed(1) : 0;
-                    return ` ${formatCurrency(val)} (${pct}%)`;
-                  }
-                }
-              }
-            }
-          }
-        });
-      }
-
-      // Ranking abaixo do gráfico (todas as categorias; as que estão em "Outros" ficam em cinza)
-      const rankingEl = document.getElementById('categoryRankingList');
-      if (sortedEntries.length === 0) {
-        rankingEl.innerHTML = `<p class="label" style="text-align:center;font-size:10px;padding:4px 0">Nenhum dado neste mês</p>`;
-        return;
-      }
-
-      rankingEl.innerHTML = sortedEntries.map(([cat, val], idx) => {
-        const pct = ((val / total) * 100).toFixed(1);
-        const color = CHART_COLORS[idx] || OTHERS_COLOR;
-        return `
-          <div>
-            <div class="rank-row">
-              <div class="rank-name">
-                <span class="rank-dot" style="background:${color}"></span>
-                <span>${esc(cat)}</span>
-              </div>
-              <div><span class="rank-val num">${formatCurrency(val)}</span><span class="rank-pct">${pct}%</span></div>
-            </div>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color}"></div></div>
-          </div>`;
-      }).join('');
-    }
-
-    // Períodos do comparativo: últimos 6 meses ou semanas do mês escolhido
-    function barPeriods() {
-      const { year, month, days } = monthParts();
-      const periods = [];
-      if (barMode === 'meses') {
-        for (let i = 5; i >= 0; i--) {
-          const d = new Date(year, month - 1 - i, 1);
-          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-          const mon = d.toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-          periods.push({
-            label: [mon.charAt(0).toUpperCase() + mon.slice(1), String(d.getFullYear())],
-            title: d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }),
-            match: (t) => t.date.startsWith(key)
-          });
-        }
-        const last = new Date(year, month - 1, 1).toLocaleDateString('pt-BR', { month: 'long' });
-        document.getElementById('barSubtitle').textContent = `Últimos 6 meses, até ${last} · Receitas x Despesas x Investimentos`;
-      } else {
-        const mon = new Date(year, month - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
-        for (let start = 1, w = 1; start <= days; start += 7, w++) {
-          const end = Math.min(start + 6, days);
-          periods.push({
-            label: [`Sem ${w}`, `${start}–${end}`],
-            title: `Semana ${w} · ${start} a ${end} de ${mon}`,
-            match: (t) => t.date.startsWith(selectedMonth) && Number(t.date.slice(8, 10)) >= start && Number(t.date.slice(8, 10)) <= end
-          });
-        }
-        const full = new Date(year, month - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
-        document.getElementById('barSubtitle').textContent = `${full.charAt(0).toUpperCase() + full.slice(1)}, semana a semana`;
-      }
-      return periods;
-    }
-
-    function renderMonthlyBarChart() {
-      const periods = barPeriods();
-      const sumFor = (type) => periods.map(p => transactions.filter(t => t.type === type && p.match(t)).reduce((s, t) => s + t.amount, 0));
-      const bar = (label, type) => ({
-        label,
-        data: sumFor(type),
-        backgroundColor: TYPE_COLORS[type],
-        borderRadius: 4,
-        borderSkipped: 'bottom',
-        maxBarThickness: 14
-      });
-
-      const data = {
-        labels: periods.map(p => p.label),
-        datasets: [bar('Receitas', 'receita'), bar('Despesas', 'despesa'), bar('Invest.', 'investimento')]
-      };
-      const titles = periods.map(p => p.title.charAt(0).toUpperCase() + p.title.slice(1));
-      const highlight = barMode === 'meses' ? periods.length - 1 : -1;
-
-      if (barChartInstance) {
-        barChartInstance.data = data;
-        barChartInstance.$titles = titles;
-        barChartInstance.$highlight = highlight;
-        barChartInstance.update();
-        return;
-      }
-
-      const compact = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
-      barChartInstance = new Chart(document.getElementById('monthlyBarChart'), {
-        type: 'bar',
-        data,
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          datasets: { bar: { categoryPercentage: 0.72, barPercentage: 0.86 } },
-          scales: {
-            x: {
-              ticks: {
-                color: (c) => c.index === barChartInstance?.$highlight ? '#FFFFFF' : '#A1A1AA',
-                font: (c) => ({ family: "'Inter', system-ui, sans-serif", size: 11, weight: c.index === barChartInstance?.$highlight ? '600' : '400' }),
-                maxRotation: 0, autoSkip: false
-              },
-              grid: { display: false },
-              border: { color: '#2E2E35' }
-            },
-            y: {
-              beginAtZero: true,
-              ticks: { color: '#8A8A94', font: { size: 10 }, maxTicksLimit: 5, callback: (v) => 'R$ ' + compact.format(v) },
-              grid: { color: '#222228' },
-              border: { display: false }
-            }
-          },
-          plugins: {
-            legend: {
-              position: 'top',
-              align: 'start',
-              labels: { color: '#A1A1AA', usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 8, boxHeight: 8, padding: 14, font: { size: 11 } }
-            },
-            tooltip: {
-              callbacks: {
-                title: (items) => barChartInstance.$titles[items[0].dataIndex],
-                label: (c) => ` ${c.dataset.label}: ${formatCurrency(c.parsed.y)}`
-              }
-            }
-          }
-        }
-      });
-      barChartInstance.$titles = titles;
-      barChartInstance.$highlight = highlight;
-      barChartInstance.update('none');
-    }
-
-    // 12. CONFIGURAÇÕES: ORÇAMENTO, LIMITES, CATEGORIAS E BACKUP
-    function openSettingsModal(sectionId) {
-      document.getElementById('budgetInput').value = budget || '';
-      renderLimitsManager();
-      renderCategoryManager();
-      openSheet('settingsModal');
-      if (sectionId) setTimeout(() => document.getElementById(sectionId).scrollIntoView({ block: 'start', behavior: 'smooth' }), 240);
-    }
-
-    function closeSettingsModal() {
-      closeSheet('settingsModal');
-    }
-
-    function saveBudget() {
-      const v = parseFloat(document.getElementById('budgetInput').value);
-      budget = v > 0 ? v : 0;
-      saveState();
-      renderAll(true);
-      toast(budget ? `Orçamento: ${formatCurrency(budget)}` : 'Orçamento removido');
-    }
-
-    function renderLimitsManager() {
-      document.getElementById('limitCat').innerHTML = (categories.despesa || [])
-        .map(cat => `<option value="${esc(cat)}">${esc(cat)}${limits[cat] ? ` · ${formatCurrency(limits[cat])}` : ''}</option>`).join('');
-      const keys = Object.keys(limits);
-      document.getElementById('limitsManager').innerHTML = keys.length
-        ? keys.map((cat, idx) => `
-            <span class="chip">${esc(cat)} <em>${formatCurrency(limits[cat])}</em>
-              <button onclick="removeLimit(${idx})" aria-label="Remover limite de ${esc(cat)}">${icon('x', 'i i-sm')}</button>
-            </span>`).join('')
-        : `<span class="box-sub" style="margin:0">Nenhum limite ainda.</span>`;
-    }
-
-    function saveLimit() {
-      const cat = document.getElementById('limitCat').value;
-      const v = parseFloat(document.getElementById('limitValue').value);
-      if (!cat || !(v > 0)) return toast('Informe um valor de limite');
-      limits[cat] = v;
-      saveState();
-      document.getElementById('limitValue').value = '';
-      renderLimitsManager();
-      renderAll(false);
-      toast(`Limite de ${cat} definido`);
-    }
-
-    function removeLimit(idx) {
-      const cat = Object.keys(limits)[idx];
-      delete limits[cat];
-      saveState();
-      renderLimitsManager();
-      renderAll(false);
-    }
-
-    function renderCategoryManager() {
-      const type = document.getElementById('manageCatFilter').value;
-      const listEl = document.getElementById('categoryManagerList');
-      listEl.innerHTML = (categories[type] || []).map((cat, idx) => `
-        <span class="chip">
-          ${esc(cat)}
-          <button onclick="removeCategory('${type}', ${idx})" aria-label="Remover ${esc(cat)}">${icon('x', 'i i-sm')}</button>
-        </span>
-      `).join('');
-    }
-
-    function addCategory() {
-      const type = document.getElementById('newCatType').value;
-      const name = document.getElementById('newCatName').value.trim();
-      if (!name) return;
-      if (!categories[type]) categories[type] = [];
-      if (!categories[type].includes(name)) {
-        categories[type].push(name);
-        saveState();
-        document.getElementById('newCatName').value = '';
-        document.getElementById('manageCatFilter').value = type;
-        renderCategoryManager();
-        renderLimitsManager();
-        toast('Categoria adicionada');
-      }
-    }
-
-    // Remove pela posição na lista (funciona mesmo com nomes que têm aspas)
-    function removeCategory(type, idx) {
-      categories[type] = categories[type].filter((_, i) => i !== idx);
-      saveState();
-      renderCategoryManager();
-      renderLimitsManager();
-    }
-
-    async function exportBackup() {
-      const dataStr = JSON.stringify({ transactions, categories, budget, limits }, null, 2);
-      const fileName = `backup-financas-${todayISO()}.json`;
-      if (Native) {
-        // No app não existe "download": grava o arquivo e abre o menu de compartilhar do Android
-        try {
-          const { uri } = await Native.Filesystem.writeFile({ path: fileName, data: dataStr, directory: 'CACHE', encoding: 'utf8' });
-          await Native.Share.share({ title: 'Backup — Minhas Finanças', dialogTitle: 'Salvar ou enviar o backup', files: [uri] });
-        } catch (e) {
-          if (!/cancel/i.test((e && e.message) || '')) toast('Não foi possível exportar o backup');
-        }
-        return;
-      }
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed.transactions) transactions = parsed.transactions;
-          if (parsed.categories) categories = parsed.categories;
-          if (typeof parsed.budget === 'number') budget = parsed.budget;
-          if (parsed.limits && typeof parsed.limits === 'object') limits = parsed.limits;
-          saveState();
-          renderCategoryManager();
-          renderLimitsManager();
-          document.getElementById('budgetInput').value = budget || '';
-          renderAll(true);
-          toast('Backup restaurado');
-        } catch {
-          toast('Arquivo inválido');
-        }
-        event.target.value = '';
-      };
-      reader.readAsText(file);
-    }
-
-    init();
-  </script>
+  <div id="confirmModal" class="sheet" hidden>
+    <div class="sheet-panel" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" tabindex="-1">
+      <div class="sheet-handle"></div>
+      <h3 id="confirmTitle" class="sheet-title"></h3>
+      <p id="confirmMessage" class="confirm-text" style="margin:10px 0 18px"></p>
+      <div class="grid-2" style="gap:8px">
+        <button type="button" id="confirmCancel" class="btn btn-ghost press">Cancelar</button>
+        <button type="button" id="confirmOk" class="btn btn-primary press">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" id="toastAction" class="toast-action" data-action="toast-action" hidden></button>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>

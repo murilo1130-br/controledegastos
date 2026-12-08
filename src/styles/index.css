@@ -1,0 +1,10 @@
+/* Ordem importa: tokens primeiro, ajustes responsivos por último */
+@import './fonts.css';
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './mascot.css';
+@import './summary.css';
+@import './charts.css';
+@import './sheets.css';
+@import './responsive.css';

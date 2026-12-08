@@ -1,0 +1,82 @@
+/* Celulares estreitos, tablets e computadores; hover e movimento reduzido */
+/* ================= RESPONSIVO ================= */
+/* Celulares bem estreitos (ex.: 320–360px) */
+@media (max-width: 360px) {
+  .wrap { padding: 0 12px; }
+  #balanceValue { font-size: 29px; }
+  .stat-value { font-size: 13px; }
+  .stats { gap: 6px; }
+  .seg button { padding: 7px 6px; letter-spacing: 0.04em; }
+  .seg-solid button { font-size: 10px; padding: 10px 4px; }
+  .sheet-panel { padding-left: 14px; padding-right: 14px; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .mascot-avatar { width: 76px; height: 76px; }
+  .bubble { font-size: 13px; }
+  .top-row { gap: 10px; }
+}
+
+/* Tablet e computador: menu lateral, conteúdo em colunas */
+@media (min-width: 768px) {
+  body { padding-bottom: 40px; padding-left: 96px; }
+  .wrap { max-width: 1080px; padding: 0 32px; }
+
+  .app-header { padding: 18px 0; }
+  .app-header .wrap { display: flex; align-items: center; gap: 16px; }
+  .brand-row { display: contents; }
+  .brand { order: 0; }
+  .month-nav { order: 1; margin-left: auto; width: 340px; }
+  .icon-btn { order: 2; }
+
+  .bottom-nav {
+    top: 0; right: auto; width: 96px;
+    border-top: 0; border-right: 1px solid var(--line);
+    padding: 104px 0 24px;
+  }
+  .bottom-nav .wrap { display: flex; flex-direction: column; gap: 8px; height: auto; max-width: none; padding: 0 12px; }
+  .nav-btn { height: 72px; border-radius: 14px; gap: 6px; }
+  .nav-btn.is-active { background: var(--accent-soft); }
+  .nav-btn::before { top: 50%; left: -12px; width: 2px; height: 28px; margin: -14px 0 0; border-radius: 0 2px 2px 0; transform: scaleY(0); }
+  .nav-btn.is-active::before { transform: scaleY(1); }
+
+  .fab { right: 32px; bottom: 32px; }
+  .toast { bottom: 110px; margin-left: 48px; }
+  main.wrap { padding-top: 24px; }
+
+  /* Resumo: mascote, saldo e análises à esquerda; lançamentos à direita */
+  #tab-resumo:not([hidden]) { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 24px; align-items: start; }
+  #tab-resumo > * { margin-top: 0 !important; }
+  .mascot-avatar { width: 104px; height: 104px; }
+
+  /* Gráficos: comparativo em largura total, limites e rosca lado a lado */
+  #tab-graficos:not([hidden]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+  #tab-graficos > * { margin-top: 0 !important; }
+  #tab-graficos > .bars-card { grid-column: 1 / -1; }
+  .bar-box { height: 300px; }
+  .donut-box { height: 240px; }
+}
+
+/* Tablet em pé: uma coluna no resumo */
+@media (min-width: 768px) and (max-width: 959px) {
+  #tab-resumo:not([hidden]) { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 1280px) {
+  .wrap { max-width: 1200px; }
+  #balanceValue { font-size: 40px; }
+}
+
+/* Hover só em aparelhos com mouse (no celular não gasta nada) */
+@media (hover: hover) {
+  .icon-btn:hover, .btn-ghost:hover { border-color: rgba(255, 255, 255, 0.3); color: #fff; }
+  .month-nav button:hover { background: var(--charcoal); color: #fff; }
+  .tx-del:hover { color: var(--critical); }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.is-active:hover { color: var(--accent); }
+  .btn-primary:hover { background: #3B74F0; }
+  .mascot-avatar:hover { filter: brightness(1.06); }
+}
+
+/* Respeita quem pediu menos movimento no sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

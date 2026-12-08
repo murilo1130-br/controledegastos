@@ -1,0 +1,72 @@
+/* Mascote: cores por humor, balão, medidor e animações curtas */
+/* ================= MASCOTE ================= */
+.mascot {
+  --mood: var(--text-3);
+  --mood-mix: 22%;
+  position: relative; overflow: hidden;
+  background-color: var(--surface);
+  background-image: linear-gradient(140deg, color-mix(in srgb, var(--mood) var(--mood-mix), var(--surface)) 0%, var(--surface) 68%);
+  border-color: color-mix(in srgb, var(--mood) 32%, transparent);
+  padding: 16px;
+}
+.mascot[data-mood="otimo"]    { --mood: var(--good); }
+.mascot[data-mood="ok"]       { --mood: var(--accent); }
+.mascot[data-mood="atencao"]  { --mood: var(--warn); }
+.mascot[data-mood="estourou"] { --mood: var(--serious); --mood-mix: 30%; }
+.mascot[data-mood="critico"]  { --mood: var(--critical); --mood-mix: 40%; }
+.mascot.glow { animation: moodGlow 1.4s ease-in-out 2; }
+
+.mascot-row { display: flex; align-items: flex-start; gap: 14px; }
+.mascot-avatar {
+  position: relative; flex-shrink: 0;
+  width: 92px; height: 92px; border-radius: 999px; overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--mood) 55%, #fff) 0%, color-mix(in srgb, var(--mood) 70%, #000) 100%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mood) 45%, transparent), 0 10px 24px -8px color-mix(in srgb, var(--mood) 60%, transparent);
+  will-change: transform;
+}
+.mascot[data-mood="neutro"] .mascot-avatar { background: radial-gradient(circle at 50% 35%, #4A4A55, #232328); }
+.mascot-avatar img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.mascot-avatar img.busto { object-fit: contain; object-position: 50% 100%; transform: translateY(6px) scale(1.04); }
+.mascot-talk { flex: 1; min-width: 0; padding-top: 2px; }
+
+.mood-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--mood); background: color-mix(in srgb, var(--mood) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mood) 40%, transparent);
+  padding: 4px 9px; border-radius: 999px; margin-bottom: 8px;
+}
+.bubble {
+  position: relative; background: #fff; color: #17171A; border-radius: 16px; padding: 10px 12px;
+  font-size: 14px; font-weight: 500; line-height: 1.35;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transform-origin: 0 20px;
+}
+.bubble::before {
+  content: ''; position: absolute; left: -6px; top: 16px; width: 13px; height: 13px;
+  background: #fff; border-radius: 2px; transform: rotate(45deg);
+}
+.bubble.pop { animation: bubbleIn 280ms var(--ease-out) both; }
+.bubble-hint { font-size: 10px; color: var(--text-3); margin-top: 6px; }
+
+.meter { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.meter-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.meter-top .num { font-family: var(--font-display); font-weight: 500; font-size: 13px; color: #fff; white-space: nowrap; }
+.meter-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.meter-track { flex: 1; height: 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.meter-fill { height: 100%; border-radius: 999px; background: var(--mood); transform-origin: left; transition: width 500ms var(--ease-out); }
+.meter-pct {
+  font-family: var(--font-mono); font-size: 11px; color: var(--mood); white-space: nowrap;
+  background: color-mix(in srgb, var(--mood) 14%, transparent); border-radius: 999px; padding: 2px 8px;
+}
+.meter-hint { font-size: 12px; color: var(--text-2); margin-top: 8px; }
+.meter-hint b { color: #fff; font-weight: 600; }
+
+@keyframes mEnter  { from { opacity: 0; transform: translateY(14px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes mHop    { 0%, 100% { transform: translateY(0); } 25% { transform: translateY(-9px); } 50% { transform: translateY(0); } 70% { transform: translateY(-4px); } }
+@keyframes mTilt   { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg); } 65% { transform: rotate(4deg); } }
+@keyframes mWiggle { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-9deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+@keyframes mShake  { 0%, 100% { transform: translateX(0); } 15% { transform: translateX(-5px); } 30% { transform: translateX(5px); } 45% { transform: translateX(-4px); } 60% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+@keyframes mBreath { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes bubbleIn { from { opacity: 0; transform: translateY(4px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes moodGlow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 32px -6px color-mix(in srgb, var(--mood) 70%, transparent); } }

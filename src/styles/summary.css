@@ -1,0 +1,104 @@
+/* Resumo: saldo, onde mais gastou, calendário e lançamentos */
+/* ================= SALDO ================= */
+.balance { padding: 18px; }
+.balance-top { display: flex; justify-content: space-between; align-items: center; }
+.status-pill {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2);
+}
+.status-pill.pos { color: var(--good); border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.08); }
+.status-pill.neg { color: var(--critical); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); }
+#balanceValue {
+  font-family: var(--font-display); font-weight: 700; font-size: 34px; letter-spacing: -0.03em;
+  line-height: 1.1; margin-top: 6px; color: #fff; overflow-wrap: anywhere;
+}
+#balanceValue.neg { color: var(--critical); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.stat .label { display: flex; align-items: center; gap: 6px; font-size: 10px; letter-spacing: 0.1em; }
+.dot { width: 6px; height: 6px; border-radius: 999px; background: var(--c); flex-shrink: 0; }
+.stat-value { font-family: var(--font-display); font-weight: 500; font-size: 14px; color: #fff; margin-top: 4px; overflow-wrap: anywhere; }
+
+.t-receita { --c: var(--income); --c-bg: rgba(0, 168, 136, 0.13); }
+.t-despesa { --c: var(--expense); --c-bg: rgba(235, 98, 99, 0.13); }
+.t-investimento { --c: var(--invest); --c-bg: rgba(152, 135, 239, 0.14); }
+.t-accent { --c: var(--accent); --c-bg: var(--accent-soft); }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.section-title { border-left: 2px solid var(--accent); padding-left: 10px; color: var(--text-2); }
+
+.select {
+  -webkit-appearance: none; appearance: none;
+  background: var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A1A1AA' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
+  border: 1px solid var(--line-2); border-radius: 999px;
+  padding: 7px 30px 7px 12px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text);
+  outline: none;
+}
+.select:focus { border-color: var(--accent); }
+
+/* ================= ONDE MAIS GASTOU ================= */
+.top-list { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.top-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.top-badge {
+  width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  color: var(--c); background: color-mix(in srgb, var(--c) 20%, transparent);
+}
+.top-main { min-width: 0; }
+.top-name { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.top-main .mini-track { margin-top: 7px; }
+.top-end { text-align: right; }
+.top-val { font-family: var(--font-display); font-weight: 700; font-size: 15px; color: #fff; white-space: nowrap; }
+.top-pct { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.mini-track { height: 4px; border-radius: 999px; background: var(--charcoal); overflow: hidden; margin-top: 8px; }
+.mini-fill { height: 100%; border-radius: 999px; }
+
+/* ================= CALENDÁRIO DE GASTOS ================= */
+.heat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
+.heat-h { font-size: 10px; text-align: center; color: var(--text-3); font-weight: 600; padding-bottom: 2px; }
+.heat-c {
+  aspect-ratio: 1; border-radius: 8px; position: relative;
+  display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px 5px;
+  font-family: var(--font-mono); font-size: 10px; color: var(--text-3);
+  background: var(--panel);
+}
+.heat-c.lv3, .heat-c.lv4 { color: #fff; }
+.heat-c.fut { background: transparent; border: 1px dashed var(--line-2); color: var(--text-3); }
+.heat-c.today { box-shadow: 0 0 0 2px var(--accent); }
+.heat-legend { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--text-3); }
+.heat-legend span { display: flex; gap: 3px; }
+.heat-legend i { width: 14px; height: 8px; border-radius: 2px; }
+.heat-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.fact { background: var(--panel); border-radius: 12px; padding: 10px 12px; }
+.fact b { display: block; font-family: var(--font-display); font-weight: 500; font-size: 14px; color: #fff; margin-top: 2px; }
+
+/* ================= LISTA DE LANÇAMENTOS ================= */
+.tx-list > * + * { margin-top: 8px; }
+.tx {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px 10px 10px;
+}
+.tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tx-date {
+  width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--c-bg); color: var(--c); font-family: var(--font-mono); line-height: 1.05;
+}
+.tx-date b { font-size: 15px; font-weight: 500; }
+.tx-date small { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
+.tx-info { min-width: 0; }
+.tx-cat { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-desc { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.tx-amount { font-family: var(--font-display); font-weight: 500; font-size: 14px; color: var(--c); }
+.tx-del { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); }
+.tx-del:active { color: var(--critical); background: rgba(239, 68, 68, 0.1); }
+
+.empty {
+  text-align: center; padding: 28px 16px; border: 1px dashed var(--line-2); border-radius: 16px; background: rgba(255, 255, 255, 0.015);
+}
+.empty p { font-size: 14px; color: var(--text-2); }
+.empty .label { display: block; margin-top: 6px; font-size: 10px; }
+.empty-sm { margin-top: 12px; padding: 18px; }
+.empty-sm .link-btn { margin-top: 6px; }
+.empty-line { text-align: center; padding: 4px 0; }
