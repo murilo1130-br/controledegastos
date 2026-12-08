@@ -13,6 +13,8 @@
   .mascot-avatar { width: 76px; height: 76px; }
   .bubble { font-size: 13px; }
   .top-row { gap: 10px; }
+  .heat-facts { grid-template-columns: 1fr; }
+  .section-title { letter-spacing: 0.08em; }
 }
 
 /* Tablet e computador: menu lateral, conteúdo em colunas */
@@ -30,15 +32,16 @@
   .bottom-nav {
     top: 0; right: auto; width: 96px;
     border-top: 0; border-right: 1px solid var(--line);
-    padding: 104px 0 24px;
+    padding: 96px 0 24px;
   }
   .bottom-nav .wrap { display: flex; flex-direction: column; gap: 8px; height: auto; max-width: none; padding: 0 12px; }
+  .bottom-nav .fab { order: -1; transform: none; margin: 0 auto 16px; box-shadow: 0 10px 24px rgba(37, 99, 235, 0.4); }
+  .bottom-nav .fab:active { transform: scale(0.92); }
   .nav-btn { height: 72px; border-radius: 14px; gap: 6px; }
   .nav-btn.is-active { background: var(--accent-soft); }
   .nav-btn::before { top: 50%; left: -12px; width: 2px; height: 28px; margin: -14px 0 0; border-radius: 0 2px 2px 0; transform: scaleY(0); }
   .nav-btn.is-active::before { transform: scaleY(1); }
 
-  .fab { right: 32px; bottom: 32px; }
   .toast { bottom: 110px; margin-left: 48px; }
   main.wrap { padding-top: 24px; }
 
@@ -71,7 +74,7 @@
   .month-nav button:hover { background: var(--charcoal); color: #fff; }
   .tx-del:hover { color: var(--critical); }
   .nav-btn:hover { color: var(--text); }
-  .nav-btn.is-active:hover { color: var(--accent); }
+  .nav-btn.is-active:hover { color: var(--accent-text); }
   .btn-primary:hover { background: #3B74F0; }
   .mascot-avatar:hover { filter: brightness(1.06); }
 }

@@ -41,6 +41,25 @@ test.describe('gráficos', () => {
     await expect(label).toHaveAttribute('aria-label', /Semana 5 · 29 a 31 de dez/);
   });
 
+  test('modo dias da semana soma o mês de domingo a sábado', async ({ page }) => {
+    const dias = page.getByRole('button', { name: 'Dias da semana' });
+    await dias.click();
+    await expect(dias).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: 'Meses' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('#barSubtitle')).toHaveText('Dezembro de 2026, somado por dia da semana');
+    const chart = page.locator('#monthlyBarChart');
+    // 03/12 é quinta, 05/12 é sábado e 10/12 é quinta
+    await expect(chart).toHaveAttribute('aria-label', /Quinta \(5 vezes no mês\): receitas R\$\s0,00, despesas R\$\s1\.250,00/);
+    await expect(chart).toHaveAttribute('aria-label', /Sábado \(4 vezes no mês\): receitas R\$\s5\.000,00, despesas R\$\s0,00, investimentos R\$\s300,00/);
+    await expect(chart).toHaveAttribute('aria-label', /^Comparativo\. Domingo.*Sábado/);
+    // novembro (777 de luz) fica de fora
+    expect(await chart.getAttribute('aria-label')).not.toContain('777');
+    // troca de mês mantém o modo
+    await page.getByRole('button', { name: 'Mês anterior' }).click();
+    await expect(page.locator('#barSubtitle')).toHaveText('Novembro de 2026, somado por dia da semana');
+    await expect(chart).toHaveAttribute('aria-label', /Quinta \(4 vezes no mês\): receitas R\$\s0,00, despesas R\$\s777,00/);
+  });
+
   test('rosca troca entre despesas, receitas e investimentos', async ({ page }) => {
     await expect(page.locator('#donutTotalValue')).toHaveText(brl(1250));
     await expect(page.locator('.rank-row')).toHaveCount(2);

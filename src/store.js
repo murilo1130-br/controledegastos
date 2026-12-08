@@ -44,6 +44,17 @@ export function createStore({ save = () => {}, today }) {
       commit('tx-add');
       return tx;
     },
+    /** Altera um lançamento existente (mesmo id). Lança erro se os dados forem inválidos. */
+    updateTransaction(id, { type, amount, category, date, desc = '' }) {
+      const idx = data.transactions.findIndex((t) => t.id === id);
+      if (idx < 0) throw new Error('Lançamento não encontrado');
+      const tx = sanitizeTransaction({ id, type, amount, category, date, desc });
+      if (!tx) throw new Error('Lançamento inválido');
+      data.transactions[idx] = tx;
+      ui.month = tx.date.slice(0, 7);
+      commit('tx-edit');
+      return tx;
+    },
     /** Remove e devolve o lançamento (para o "desfazer"). */
     deleteTransaction(id) {
       const idx = data.transactions.findIndex((t) => t.id === id);

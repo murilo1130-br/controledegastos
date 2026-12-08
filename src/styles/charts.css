@@ -40,3 +40,6 @@
 .seg-solid button.is-active { background: var(--c); color: #0C0C0E; }
 .seg-solid button { padding: 10px; font-size: 11px; }
 .seg-wide { margin-top: 12px; }
+/* Comparativo: 3 modos, o último com texto mais longo */
+.seg-bars { grid-template-columns: 1fr 1.15fr 1.75fr; }
+.seg-bars button { padding: 7px 6px; letter-spacing: 0.06em; }

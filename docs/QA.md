@@ -1,16 +1,16 @@
 # Relatório de QA — Minhas Finanças
 
-Data: 08/12/2026 · Versão: 1.0.0 · Escopo: app web (arquivo único) e app Android (Capacitor 9)
+Data: 08/12/2026 (2ª rodada) · Versão: 1.0.0 · Escopo: app web (arquivo único) e app Android (Capacitor 9)
 
 ## Resumo
 
 | | |
 |---|---|
-| Achados | **22** (2 críticos, 4 altos, 9 médios, 7 baixos) |
-| Corrigidos | **21** |
-| Aceito com justificativa | 1 (vulnerabilidade só na ferramenta de build, não vai para o app) |
-| Testes automatizados | **168**: 78 unitários + 90 de ponta a ponta, todos passando |
-| Cobertura da lógica | 99,6% das linhas, 92% dos desvios (mínimo exigido: 90% / 85%) |
+| Achados | **26** (2 críticos, 4 altos, 12 médios, 8 baixos) |
+| Corrigidos | **26** |
+| Testes automatizados | **187**: 84 unitários + 103 de ponta a ponta, todos passando |
+| Cobertura da lógica | 99,7% das linhas, 92% dos desvios (mínimo exigido: 90% / 85%) |
+| Dependências | `npm audit`: 0 vulnerabilidades |
 
 Os testes rodam a cada push (workflow **Qualidade**). O APK só é gerado se lint e testes unitários passarem.
 
@@ -19,9 +19,9 @@ Os testes rodam a cada push (workflow **Qualidade**). O APK só é gerado se lin
 | Tipo | Ferramenta | Arquivos | O que cobre |
 |---|---|---|---|
 | Unitário | Vitest | `tests/unit/` | Cálculos (centavos, totais, limites, humor do mascote), datas, formatação pt-BR, validação de backup, armazenamento com e sem Android |
-| Funcional E2E | Playwright | `transactions`, `mascot-settings`, `backup`, `charts`, `navigation` | Fluxos completos como o usuário faz: lançar, filtrar, excluir e desfazer, orçamento, limites, categorias, exportar e importar, meses e semanas |
+| Funcional E2E | Playwright | `transactions`, `mascot-settings`, `backup`, `charts`, `navigation` | Fluxos completos como o usuário faz: lançar, editar, filtrar, excluir e desfazer, orçamento, limites, categorias, exportar e importar, comparativo por meses, semanas e dias da semana |
 | Acessibilidade | axe-core (WCAG 2.1 A/AA) | `a11y.spec.js` | As 4 telas principais; zoom; teclado e foco (em `navigation`) |
-| Responsivo | Playwright | `responsive.spec.js` | 6 larguras de 320 a 1920 px, sem rolagem lateral, janelas dentro da tela, menu inferior e lateral; prints anexados ao relatório |
+| Responsivo | Playwright | `responsive.spec.js` | 6 larguras de 320 a 1920 px, sem rolagem lateral, janelas dentro da tela, menu inferior e lateral; **detector de textos sobrepostos** em 320, 360 e 412 px; prints anexados ao relatório |
 | Segurança | Playwright | `security-offline.spec.js` | Injeção de código por descrição, categoria, limite e id; CSP bloqueia script injetado |
 | Offline | Playwright | `security-offline.spec.js` | Nenhuma requisição externa; o arquivo abre direto do disco (`file://`) sem internet |
 | Android | Playwright + ponte simulada | `native.spec.js` | Migração do localStorage, armazenamento nativo prevalece e sobrevive à limpeza do WebView, botão voltar, exportar via compartilhar e cancelar |
@@ -33,11 +33,11 @@ Os testes de ponta a ponta rodam no build final (`dist/index.html`), com data fi
 
 | Medida | Resultado | Limite do teste |
 |---|---|---|
-| Tamanho do app (arquivo único) | 490 KB (246 KB comprimido) | 600 KB / 280 KB |
-| Abrir com 5.000 lançamentos | 291 ms | 2 s |
-| Trocar de mês | 114 ms | 500 ms |
-| Abrir a aba Gráficos | 143 ms | 1,5 s |
-| Salvar um lançamento (com 5.000 existentes) | 45 ms | 150 ms |
+| Tamanho do app (arquivo único) | 498 KB (248 KB comprimido) | 600 KB / 280 KB |
+| Abrir com 5.000 lançamentos | 235 ms | 2 s |
+| Trocar de mês | 151 ms | 500 ms |
+| Abrir a aba Gráficos | 177 ms | 1,5 s |
+| Salvar um lançamento (com 5.000 existentes) | 55 ms | 150 ms |
 
 Medido em máquina de desenvolvimento, sem limitar a CPU. Num celular de entrada, conte com 3 a 5 vezes mais.
 
@@ -68,14 +68,23 @@ Severidade: **Crítica** (perda de dados ou app inutilizável), **Alta** (segura
 | 19 | Baixa | Texto | Porcentagens com ponto ("42.7%") em vez de vírgula. | Corrigido | `format.test.js` |
 | 20 | Baixa | Texto | Título da aba diferente do nome do app. | Corrigido | — |
 | 21 | Baixa | Dados | Categorias padrão eram gravadas na primeira abertura, então quem nunca as alterou não receberia categorias novas em atualizações. | Corrigido | `mascot-settings.spec.js` |
-| 22 | Baixa | Dependências | `npm audit`: 1 vulnerabilidade alta no `tar`, usado só pelo `@capacitor/cli` para gerar o projeto. Não vai para o app (`npm audit --omit=dev`: 0). | Aceito: a correção exige trocar de versão principal do CLI; reavaliar na próxima atualização do Capacitor | — |
+| 22 | Baixa | Dependências | `npm audit`: 1 vulnerabilidade alta no `tar`, usado só pelo `@capacitor/cli` para gerar o projeto. Não ia para o app. | Corrigido: `tar` forçado para 8.1.5 (`overrides`); extração de templates e `cap sync` conferidos | `npm audit` no CI |
+| 23 | Média | Layout | No celular, o botão "+" flutuava sobre o conteúdo e cobria valores, o filtro da lista e os limites ao rolar. | Corrigido: o "+" agora fica no centro da barra inferior (no computador, no topo do menu lateral) | `responsive.spec.js` |
+| 24 | Média | Layout | O cabeçalho fixo era semitransparente: o texto que rolava por baixo aparecia por trás dele. | Corrigido: cabeçalho e barra inferior opacos, com desfoque | — |
+| 25 | Média | Layout | Em telas estreitas, o seletor Meses/Semanas espremia o título do Comparativo (subtítulo em até 4 linhas). | Corrigido: o seletor fica abaixo do título, em largura total | `responsive.spec.js` |
+| 26 | Baixa | Layout | Em 320 px, os quadros "Dia mais caro" e "Dias sem gastar" do calendário quebravam o texto no meio do valor. | Corrigido: um embaixo do outro em telas estreitas | `responsive.spec.js` |
+
+## Novidades desta rodada
+
+- **Editar lançamento:** tocar num lançamento abre a janela já preenchida; dá para trocar valor, tipo, categoria, data e observação. O item mantém o mesmo id. Se a categoria tiver sido apagada, ela continua disponível na edição.
+- **Comparativo por dia da semana:** terceiro modo do primeiro gráfico. Soma o mês selecionado de domingo a sábado; a dica de cada barra diz quantas vezes aquele dia aparece no mês.
+- **Visual:** fundo abstrato (formas desfocadas em azul, violeta e verde-água, com anéis finos nítidos), contornos mais fortes nos cartões e cores mais vivas. O contraste continua dentro do WCAG AA (verificado pelo axe).
 
 ## Riscos que continuam
 
 - **Teste em aparelho real.** O comportamento Android é testado com a ponte do Capacitor simulada, não num celular. Antes de cada versão, vale um teste manual rápido: instalar por cima da versão anterior, ver se os dados continuam, lançar, fechar e reabrir, usar o botão voltar e exportar o backup.
 - **WebView muito antiga.** Em WebViews sem `DOCUMENT_START_SCRIPT`, o Capacitor injeta sua ponte como script inline, que a CSP bloquearia. Na prática não ocorre: o app exige ES2022 (WebView 94+), e todas essas versões têm o recurso.
 - **Backup automático do Google.** Depende de o usuário ter o backup ligado no aparelho. Não dá para testar automaticamente; o backup manual (Exportar) é a garantia.
-- **Editar lançamento.** Não existe; hoje é preciso excluir e lançar de novo. Sugestão de melhoria, não defeito.
 
 ## Como rodar
 

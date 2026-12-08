@@ -69,3 +69,61 @@ test('o botão + não cobre o último lançamento depois de rolar até o fim', a
   const fab = await page.locator('.fab').boundingBox();
   expect(last.y + last.height).toBeLessThanOrEqual(fab.y);
 });
+
+/** Textos visíveis que se sobrepõem a outros textos (ignora pai/filho e o que está fora do fluxo, como a barra fixa). */
+function findTextOverlaps() {
+  const els = [...document.querySelectorAll('main *')].filter((el) => {
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
+    if (el.closest('.sr-only, [hidden], canvas')) return false;
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    return r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && Number(cs.opacity) > 0;
+  });
+  const boxes = els.map((el) => ({ el, r: el.getBoundingClientRect() }));
+  const out = [];
+  for (let i = 0; i < boxes.length; i++) {
+    for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+      const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
+      const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+      if (w > 1 && h > 1) out.push(`"${a.el.textContent.trim().slice(0, 30)}" x "${b.el.textContent.trim().slice(0, 30)}"`);
+    }
+  }
+  return out;
+}
+
+const busy = {
+  transactions: [
+    tx('receita', 12345.67, 'Salário'), tx('despesa', 1890.4, 'Supermercado', '2026-12-03', 'Compra do mês com descrição longa'),
+    tx('despesa', 320.9, 'Socio e Ingresso Corinthians', '2026-12-06'), tx('investimento', 800, 'Caixinha', '2026-12-05'),
+    tx('despesa', 777, 'Luz', '2026-11-12'),
+  ],
+  limits: { Supermercado: 1500, 'Socio e Ingresso Corinthians': 300 },
+  budget: 2000,
+};
+
+for (const width of [320, 360, 412]) {
+  test(`${width}px: nenhum texto sobreposto no Resumo e nos 3 modos do Comparativo`, async ({ app, page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await app.open(busy);
+    await page.waitForTimeout(1200); // fim das animações de entrada
+    expect(await page.evaluate(findTextOverlaps)).toEqual([]);
+    await page.getByRole('button', { name: 'Gráficos' }).click();
+    for (const mode of ['Meses', 'Semanas', 'Dias da semana']) {
+      await page.getByRole('button', { name: mode, exact: true }).click();
+      await page.waitForTimeout(300);
+      expect(await page.evaluate(findTextOverlaps), mode).toEqual([]);
+    }
+  });
+}
+
+test('o botão + fica na barra inferior, sem cobrir o conteúdo', async ({ app, page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await app.open(busy);
+  const fab = page.getByRole('button', { name: 'Novo lançamento' });
+  expect(await fab.evaluate((el) => Boolean(el.closest('.bottom-nav')))).toBe(true);
+  const nav = await page.locator('.bottom-nav').boundingBox();
+  const box = await fab.boundingBox();
+  expect(box.y).toBeGreaterThan(nav.y - 30); // só "sobe" um pouco sobre a borda da barra
+});

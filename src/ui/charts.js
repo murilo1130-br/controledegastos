@@ -91,7 +91,7 @@ function renderDonut(store, Chart) {
     datasets: [{
       data: hasData ? values : [1],
       backgroundColor: hasData ? colors : ['#232328'],
-      borderWidth: 2, borderColor: '#151518', hoverOffset: 4, borderRadius: 3,
+      borderWidth: 2, borderColor: '#15161B', hoverOffset: 4, borderRadius: 3,
     }],
   };
 
@@ -140,6 +140,9 @@ function renderDonut(store, Chart) {
   }).join('');
 }
 
+const WEEKDAY_NAMES = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const WEEKDAY_SHORT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
 /** Rótulos do eixo e títulos das dicas para cada período. */
 export function periodLabels(periods, month) {
   if (periods[0]?.kind === 'month') {
@@ -148,6 +151,15 @@ export function periodLabels(periods, month) {
       titles: periods.map((p) => monthTitle(p.key)),
       subtitle: `Últimos ${periods.length} meses, até ${monthName(month)} · Receitas x Despesas x Investimentos`,
       highlight: periods.length - 1,
+    };
+  }
+  if (periods[0]?.kind === 'weekday') {
+    const vezes = (n) => `${n} ${n === 1 ? 'vez' : 'vezes'} no mês`;
+    return {
+      labels: periods.map((p) => WEEKDAY_SHORT[p.dow]),
+      titles: periods.map((p) => `${WEEKDAY_NAMES[p.dow]} (${vezes(p.days)})`),
+      subtitle: `${monthTitle(month)}, somado por dia da semana`,
+      highlight: -1,
     };
   }
   const mon = monthName(month, 'short');
@@ -196,12 +208,12 @@ function renderBars(store, Chart) {
             maxRotation: 0, autoSkip: false,
           },
           grid: { display: false },
-          border: { color: '#2E2E35' },
+          border: { color: '#3A3B45' },
         },
         y: {
           beginAtZero: true,
           ticks: { color: '#8A8A94', font: { size: 10 }, maxTicksLimit: 5, callback: (v) => `R$ ${formatCompact(v)}` },
-          grid: { color: '#222228' },
+          grid: { color: '#2A2B33' },
           border: { display: false },
         },
       },

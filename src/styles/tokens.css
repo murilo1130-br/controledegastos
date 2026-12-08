@@ -1,13 +1,15 @@
 /* Cores, tipografia e movimento (tema Grafite & Azul) */
 :root {
   /* Superfícies (grafite) */
-  --bg: #0C0C0E;
-  --surface: #151518;
-  --panel: #1C1C20;
+  --bg: #0A0B0E;
+  --surface: #15161B;
+  --surface-glass: rgba(21, 22, 27, 0.8); /* cartões: deixam o fundo aparecer de leve */
+  --panel: #1D1E24;
   --sheet: #17171A;
   --charcoal: #232328;
-  --line: rgba(255, 255, 255, 0.07);
-  --line-2: rgba(255, 255, 255, 0.13);
+  --line: rgba(255, 255, 255, 0.11);
+  --line-2: rgba(255, 255, 255, 0.18);
+  --edge-hi: rgba(255, 255, 255, 0.07); /* brilho na borda de cima dos cartões */
 
   /* Texto */
   --text: #ECECEE;
@@ -15,14 +17,15 @@
   --text-3: #8A8A94;
 
   /* Acento azul */
-  --accent: #3B82F6;          /* textos, linhas e ícones sobre o grafite */
+  --accent: #4C8DFF;          /* linhas, ícones e destaques sobre o grafite */
+  --accent-text: #6FA3FF;     /* texto azul pequeno (contraste AA) */
   --accent-strong: #2563EB;   /* botões preenchidos com texto branco */
-  --accent-soft: rgba(59, 130, 246, 0.12);
+  --accent-soft: rgba(76, 141, 255, 0.16);
 
   /* Tipos de lançamento (validados para daltonismo sobre o grafite) */
-  --income: #00A888;
-  --expense: #EB6263;
-  --invest: #9887EF;
+  --income: #14C79E;
+  --expense: #FF6B6E;
+  --invest: #A895FF;
 
   /* Situação financeira (humor do mascote) */
   --good: #22C55E;

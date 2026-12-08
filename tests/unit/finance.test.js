@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  analyzeMonth, barPeriods, byCategory, heatmap, inMonth, limitRows, moodFor, sumAmounts, sumByPeriod, totals,
+  analyzeMonth, barPeriods, byCategory, heatmap, inMonth, limitRows, moodFor, sumAmounts, sumByPeriod, totals, weekdayOf,
 } from '../../src/lib/finance.js';
 
 let n = 0;
@@ -142,5 +142,37 @@ describe('comparativo', () => {
     expect(s.receita.slice(-1)).toEqual([5000]);
     const w = sumByPeriod(base, barPeriods('semanas', '2026-12'));
     expect(w.despesa).toEqual([1300, 500, 0, 0, 0]);
+  });
+});
+
+describe('comparativo por dia da semana', () => {
+  it('dezembro/2026 começa numa terça: ter, qua e qui aparecem 5 vezes', () => {
+    const p = barPeriods('dias', '2026-12');
+    expect(p.map((x) => x.dow)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(p.map((x) => x.days)).toEqual([4, 4, 5, 5, 5, 4, 4]);
+    expect(p.reduce((s, x) => s + x.days, 0)).toBe(31);
+  });
+
+  it('fevereiro de 28 dias: todo dia da semana aparece 4 vezes', () => {
+    expect(barPeriods('dias', '2026-02').map((x) => x.days)).toEqual([4, 4, 4, 4, 4, 4, 4]);
+  });
+
+  it('soma só o mês selecionado, por dia da semana', () => {
+    const txs = [
+      { type: 'despesa', amount: 10.1, date: '2026-12-01' }, // terça
+      { type: 'despesa', amount: 0.2, date: '2026-12-08' }, // terça
+      { type: 'receita', amount: 100, date: '2026-12-06' }, // domingo
+      { type: 'despesa', amount: 999, date: '2026-11-03' }, // outro mês
+      { type: 'investimento', amount: 5, date: '2026-12-31' }, // quinta
+    ];
+    const s = sumByPeriod(txs, barPeriods('dias', '2026-12'));
+    expect(s.despesa).toEqual([0, 0, 10.3, 0, 0, 0, 0]);
+    expect(s.receita[0]).toBe(100);
+    expect(s.investimento[4]).toBe(5);
+  });
+
+  it('dia da semana não depende do fuso', () => {
+    expect(weekdayOf('2026-12-08')).toBe(2);
+    expect(weekdayOf('2027-01-03')).toBe(0);
   });
 });

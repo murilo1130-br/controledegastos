@@ -16,7 +16,7 @@ test.describe('segurança', () => {
     await expect(page.locator('.tx-cat').filter({ hasText: '<img' })).toHaveCount(1);
     await page.locator('.tx-del').first().click(); // excluir com id malicioso
     await page.getByRole('button', { name: 'Gráficos' }).click();
-    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
     expect(await page.locator('img[src="x"]').count()).toBe(0);

@@ -86,6 +86,60 @@ test.describe('lançamentos', () => {
     expect(await app.stored('fin_transactions')).toHaveLength(2);
   });
 
+  test('tocar num lançamento abre a edição com os dados e salva no mesmo item', async ({ app, page }) => {
+    await app.open({ transactions: [tx('despesa', 10, 'Uber', `${MONTH}-05`, 'ida'), tx('despesa', 20, 'Luz')] });
+    const [before] = await app.stored('fin_transactions');
+    await page.getByRole('button', { name: /^Editar Uber/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Editar lançamento' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel('Valor (R$)')).toHaveValue('10');
+    await expect(dialog.getByLabel('Categoria', { exact: true })).toHaveValue('Uber');
+    await expect(dialog.getByLabel('Data')).toHaveValue(`${MONTH}-05`);
+    await expect(dialog.getByLabel('Observação')).toHaveValue('ida');
+
+    await dialog.getByLabel('Valor (R$)').fill('12.5');
+    await dialog.getByLabel('Categoria', { exact: true }).selectOption('Luz');
+    await dialog.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(app.toast()).toHaveText('Lançamento atualizado');
+    await expect(page.locator('.tx')).toHaveCount(2);
+    await expect(page.locator('#expenseValue')).toHaveText(brl(32.5));
+
+    const saved = await app.stored('fin_transactions');
+    expect(saved).toHaveLength(2);
+    expect(saved[0]).toMatchObject({ id: before.id, amount: 12.5, category: 'Luz', desc: 'ida' });
+
+    // depois de editar, "+" volta a abrir um lançamento novo e vazio
+    await page.getByRole('button', { name: 'Novo lançamento' }).click();
+    await expect(page.getByRole('dialog', { name: 'Novo lançamento' })).toBeVisible();
+    await expect(page.getByLabel('Valor (R$)')).toHaveValue('');
+  });
+
+  test('editar pode trocar o tipo e o mês; categoria apagada continua disponível', async ({ app, page }) => {
+    await app.open({ transactions: [tx('despesa', 10, 'Categoria antiga')] });
+    await page.getByRole('button', { name: /^Editar Categoria antiga/ }).click();
+    const dialog = page.getByRole('dialog', { name: 'Editar lançamento' });
+    await expect(dialog.getByLabel('Categoria', { exact: true })).toHaveValue('Categoria antiga');
+    await dialog.getByLabel('Data').fill('2026-11-20');
+    await dialog.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(page.locator('#currentMonthLabel')).toHaveText(/novembro · 2026/i);
+    await expect(page.locator('.tx-cat')).toHaveText(['Categoria antiga']);
+
+    await page.getByRole('button', { name: /^Editar Categoria antiga/ }).click();
+    await dialog.getByRole('button', { name: 'Receita', exact: true }).click();
+    await dialog.getByLabel('Categoria', { exact: true }).selectOption('Salário');
+    await dialog.getByRole('button', { name: 'Salvar alterações' }).click();
+    expect((await app.stored('fin_transactions'))[0]).toMatchObject({ type: 'receita', category: 'Salário', date: '2026-11-20' });
+  });
+
+  test('edição com valor inválido não altera nada', async ({ app, page }) => {
+    await app.open({ transactions: [tx('despesa', 10, 'Uber')] });
+    await page.getByRole('button', { name: /^Editar Uber/ }).click();
+    await page.getByLabel('Valor (R$)').fill('0');
+    await page.getByRole('button', { name: 'Salvar alterações' }).click();
+    await expect(app.toast()).toHaveText('Confira o valor e a data');
+    expect((await app.stored('fin_transactions'))[0].amount).toBe(10);
+  });
+
   test('dados continuam lá depois de recarregar', async ({ app, page }) => {
     await app.open();
     await app.addTx({ amount: '42', category: 'Padaria' });

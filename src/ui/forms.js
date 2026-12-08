@@ -6,21 +6,45 @@ import { isNative, plugins } from '../lib/platform.js';
 import { $, icon, setActive, toast } from './dom.js';
 import { closeSheet, confirmDialog, openSheet } from './sheets.js';
 
-// ---------- Novo lançamento ----------
+// ---------- Novo lançamento / editar ----------
 let txType = 'despesa';
+let editingId = null; // id do lançamento em edição; null = novo
+
+function setFormMode(editing) {
+  $('addModalTitle').textContent = editing ? 'Editar lançamento' : 'Novo lançamento';
+  $('txSubmit').textContent = editing ? 'Salvar alterações' : 'Salvar lançamento';
+}
 
 export function openAddSheet(store) {
+  editingId = null;
+  setFormMode(false);
   $('txForm').reset();
   $('txDate').value = store.today();
   selectTxType(store, 'despesa');
   openSheet('addModal', { focus: '#txAmount' });
 }
 
-export function selectTxType(store, type) {
+export function openEditSheet(store, id) {
+  const tx = store.data.transactions.find((t) => t.id === id);
+  if (!tx) return;
+  editingId = id;
+  setFormMode(true);
+  $('txForm').reset();
+  selectTxType(store, tx.type, tx.category);
+  $('txAmount').value = tx.amount;
+  $('txCategory').value = tx.category;
+  $('txDate').value = tx.date;
+  $('txDesc').value = tx.desc || '';
+  openSheet('addModal', { focus: '#txAmount' });
+}
+
+/** Troca o tipo e lista as categorias dele. `keep` mantém na lista uma categoria que já foi removida (edição). */
+export function selectTxType(store, type, keep) {
   if (!TX_TYPES.includes(type)) return;
   txType = type;
   setActive(document.querySelectorAll('[data-action="tx-type"]'), (b) => b.dataset.type === type);
-  const cats = store.data.categories[type] || [];
+  const cats = [...(store.data.categories[type] || [])];
+  if (keep && !cats.includes(keep)) cats.push(keep);
   $('txCategory').innerHTML = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
   $('txCategoryEmpty').hidden = cats.length > 0;
 }
@@ -30,13 +54,16 @@ export function submitTransaction(store) {
   const category = $('txCategory').value;
   const date = $('txDate').value;
   if (!category) return toast('Cadastre uma categoria nas configurações');
+  const fields = { type: txType, amount, category, date, desc: $('txDesc').value };
   try {
-    store.addTransaction({ type: txType, amount, category, date, desc: $('txDesc').value });
+    if (editingId) store.updateTransaction(editingId, fields);
+    else store.addTransaction(fields);
   } catch {
     return toast('Confira o valor e a data');
   }
   closeSheet('addModal');
-  toast('Lançamento salvo');
+  toast(editingId ? 'Lançamento atualizado' : 'Lançamento salvo');
+  editingId = null;
 }
 
 // ---------- Configurações ----------

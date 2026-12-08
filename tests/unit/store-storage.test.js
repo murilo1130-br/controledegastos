@@ -58,6 +58,30 @@ describe('store: lançamentos', () => {
   });
 });
 
+describe('store: editar lançamento', () => {
+  it('altera o mesmo item, mantém o id, leva a tela ao mês e salva', () => {
+    const { store, save } = newStore();
+    const a = store.addTransaction({ type: 'despesa', amount: 10, category: 'Uber', date: '2026-12-01' });
+    const reasons = [];
+    store.subscribe((r) => reasons.push(r));
+    const b = store.updateTransaction(a.id, { type: 'receita', amount: 0.1 + 0.2, category: 'Salário', date: '2027-01-02', desc: '  bônus ' });
+    expect(b).toMatchObject({ id: a.id, type: 'receita', amount: 0.3, category: 'Salário', date: '2027-01-02', desc: 'bônus' });
+    expect(store.data.transactions).toHaveLength(1);
+    expect(store.ui.month).toBe('2027-01');
+    expect(reasons).toEqual(['tx-edit']);
+    expect(save).toHaveBeenCalledTimes(2);
+  });
+
+  it('recusa dados inválidos ou id desconhecido sem mudar nada', () => {
+    const { store } = newStore();
+    const a = store.addTransaction({ type: 'despesa', amount: 10, category: 'Uber', date: '2026-12-01' });
+    expect(() => store.updateTransaction(a.id, { type: 'despesa', amount: 0, category: 'Uber', date: '2026-12-01' })).toThrow();
+    expect(() => store.updateTransaction(a.id, { type: 'despesa', amount: 5, category: 'Uber', date: '2026-02-31' })).toThrow();
+    expect(() => store.updateTransaction('x', { type: 'despesa', amount: 5, category: 'Uber', date: '2026-12-01' })).toThrow();
+    expect(store.data.transactions[0]).toEqual(a);
+  });
+});
+
 describe('store: configurações', () => {
   it('orçamento: positivo, arredondado; vazio ou negativo remove', () => {
     const { store } = newStore();

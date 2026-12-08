@@ -90,19 +90,20 @@ export function renderTransactions(a, filter) {
     const day = t.date.slice(8, 10);
     return `
       <li class="tx t-${t.type}">
-        <div class="tx-left">
-          <div class="tx-date" aria-hidden="true"><b>${day}</b><small>${esc(weekdayShort(t.date))}</small></div>
-          <div class="tx-info">
-            <div class="tx-cat">${esc(t.category)}</div>
-            ${t.desc ? `<div class="tx-desc">${esc(t.desc)}</div>` : ''}
-          </div>
-        </div>
-        <div class="tx-right">
-          <span class="tx-amount num"><span class="sr-only">${TYPE_NAME[t.type]}, dia ${Number(day)}: </span>${SIGN[t.type]} ${formatCurrency(t.amount)}</span>
-          <button type="button" class="tx-del press" data-action="tx-delete" data-id="${esc(t.id)}" aria-label="Excluir ${esc(t.category)} de ${formatCurrency(t.amount)}">
-            ${icon('trash', 'i i-sm')}
-          </button>
-        </div>
+        <button type="button" class="tx-main" data-action="tx-edit" data-id="${esc(t.id)}">
+          <span class="sr-only">Editar </span>
+          <span class="tx-left">
+            <span class="tx-date" aria-hidden="true"><b>${day}</b><small>${esc(weekdayShort(t.date))}</small></span>
+            <span class="tx-info">
+              <span class="tx-cat">${esc(t.category)}</span>
+              ${t.desc ? `<span class="tx-desc">${esc(t.desc)}</span>` : ''}
+            </span>
+          </span>
+          <span class="tx-amount num"><span class="sr-only">${TYPE_NAME[t.type].toLowerCase()}, dia ${Number(day)}: </span>${SIGN[t.type]} ${formatCurrency(t.amount)}</span>
+        </button>
+        <button type="button" class="tx-del press" data-action="tx-delete" data-id="${esc(t.id)}" aria-label="Excluir ${esc(t.category)} de ${formatCurrency(t.amount)}">
+          ${icon('trash', 'i i-sm')}
+        </button>
       </li>`;
   }).join('')}</ul>`;
 }

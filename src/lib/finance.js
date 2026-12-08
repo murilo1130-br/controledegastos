@@ -112,8 +112,9 @@ export function heatmap({ transactions, month, today }) {
 }
 
 /**
- * Períodos do comparativo: últimos 6 meses até `month`, ou as semanas de `month`
- * (1–7, 8–14, ...). Cada período tem as datas inicial e final (inclusive).
+ * Períodos do comparativo: últimos 6 meses até `month` ('meses'), as semanas de `month`
+ * (1–7, 8–14, ...: 'semanas') ou os dias da semana de `month`, de domingo a sábado ('dias').
+ * Cada período tem as datas inicial e final (inclusive).
  */
 export function barPeriods(mode, month, count = 6) {
   const { year, month: m, days } = monthParts(month);
@@ -125,6 +126,13 @@ export function barPeriods(mode, month, count = 6) {
       const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
       periods.push({ kind: 'month', key, from: `${key}-01`, to: `${key}-31` });
     }
+  } else if (mode === 'dias') {
+    // Domingo a sábado do mês selecionado; `days` = quantas vezes aquele dia aparece no mês
+    const first = new Date(year, m - 1, 1).getDay();
+    for (let dow = 0; dow < 7; dow++) {
+      const firstDay = ((dow - first + 7) % 7) + 1;
+      periods.push({ kind: 'weekday', dow, days: Math.floor((days - firstDay) / 7) + 1, from: `${month}-01`, to: `${month}-${pad(days)}` });
+    }
   } else {
     for (let start = 1, w = 1; start <= days; start += 7, w++) {
       const end = Math.min(start + 6, days);
@@ -134,11 +142,20 @@ export function barPeriods(mode, month, count = 6) {
   return periods;
 }
 
+/** Dia da semana de uma data AAAA-MM-DD (0 = domingo), sem depender do fuso. */
+export function weekdayOf(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+}
+
 /** Soma por tipo em cada período: { receita: [...], despesa: [...], investimento: [...] } */
 export function sumByPeriod(transactions, periods) {
   const out = { receita: periods.map(() => 0), despesa: periods.map(() => 0), investimento: periods.map(() => 0) };
+  const byWeekday = periods[0]?.kind === 'weekday';
   for (const t of transactions) {
-    const i = periods.findIndex((p) => t.date >= p.from && t.date <= p.to);
+    const i = byWeekday
+      ? (t.date >= periods[0].from && t.date <= periods[0].to ? weekdayOf(t.date) : -1)
+      : periods.findIndex((p) => t.date >= p.from && t.date <= p.to);
     if (i >= 0 && out[t.type]) out[t.type][i] += toCents(t.amount);
   }
   for (const k of Object.keys(out)) out[k] = out[k].map((c) => c / 100);

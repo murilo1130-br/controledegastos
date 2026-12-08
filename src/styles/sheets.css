@@ -80,7 +80,7 @@ input[type="date"].input { min-height: 48px; color-scheme: dark; }
 .toast.has-action { pointer-events: auto; padding-right: 8px; }
 .toast-action {
   font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--accent); padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); white-space: nowrap;
+  color: var(--accent-text); padding: 6px 10px; border-radius: 999px; background: var(--accent-soft); white-space: nowrap;
 }
 .btn-danger { background: var(--critical); }
 .btn-danger:active { background: #DC2626; }

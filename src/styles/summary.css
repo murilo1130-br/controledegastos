@@ -18,13 +18,13 @@
 .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--c); flex-shrink: 0; }
 .stat-value { font-family: var(--font-display); font-weight: 500; font-size: 14px; color: #fff; margin-top: 4px; overflow-wrap: anywhere; }
 
-.t-receita { --c: var(--income); --c-bg: rgba(0, 168, 136, 0.13); }
-.t-despesa { --c: var(--expense); --c-bg: rgba(235, 98, 99, 0.13); }
-.t-investimento { --c: var(--invest); --c-bg: rgba(152, 135, 239, 0.14); }
-.t-accent { --c: var(--accent); --c-bg: var(--accent-soft); }
+.t-receita { --c: var(--income); --c-bg: rgba(20, 199, 158, 0.15); }
+.t-despesa { --c: var(--expense); --c-bg: rgba(255, 107, 110, 0.15); }
+.t-investimento { --c: var(--invest); --c-bg: rgba(168, 149, 255, 0.16); }
+.t-accent { --c: var(--accent-text); --c-bg: var(--accent-soft); }
 
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.section-title { border-left: 2px solid var(--accent); padding-left: 10px; color: var(--text-2); }
+.section-title { border-left: 2px solid var(--accent); padding-left: 10px; color: var(--text-2); min-width: 0; }
 
 .select {
   -webkit-appearance: none; appearance: none;
@@ -75,9 +75,16 @@
 /* ================= LISTA DE LANÇAMENTOS ================= */
 .tx-list > * + * { margin-top: 8px; }
 .tx {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px;
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 8px 10px 10px;
+  display: flex; align-items: center; gap: 2px;
+  background: var(--surface-glass); border: 1px solid var(--line-2); border-radius: 14px; padding: 4px 6px 4px 4px;
 }
+/* A linha inteira (menos a lixeira) abre a edição */
+.tx-main {
+  flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px; border-radius: 11px; text-align: left;
+  transition: background-color var(--fast) ease;
+}
+.tx-main:active { background: rgba(255, 255, 255, 0.05); }
 .tx-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .tx-date {
   width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
@@ -86,12 +93,11 @@
 }
 .tx-date b { font-size: 15px; font-weight: 500; }
 .tx-date small { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; }
-.tx-info { min-width: 0; }
+.tx-info { min-width: 0; display: flex; flex-direction: column; }
 .tx-cat { font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tx-desc { font-size: 12px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tx-right { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
-.tx-amount { font-family: var(--font-display); font-weight: 500; font-size: 14px; color: var(--c); }
-.tx-del { width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); }
+.tx-amount { font-family: var(--font-display); font-weight: 500; font-size: 14px; color: var(--c); flex-shrink: 0; white-space: nowrap; }
+.tx-del { flex-shrink: 0; width: 36px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-3); }
 .tx-del:active { color: var(--critical); background: rgba(239, 68, 68, 0.1); }
 
 .empty {

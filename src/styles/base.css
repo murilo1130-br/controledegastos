@@ -16,6 +16,11 @@ body {
   user-select: none;
 }
 body.no-scroll { overflow: hidden; }
+/* Fundo abstrato fixo (já vem desfocado no SVG: o navegador desenha uma vez só e não refaz ao rolar) */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url('../assets/bg/abstract.svg') center top / cover no-repeat;
+}
 input, select { -webkit-user-select: text; user-select: text; }
 button, input, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }

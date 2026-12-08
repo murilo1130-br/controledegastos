@@ -77,7 +77,7 @@ test.describe('configurações', () => {
     await page.getByRole('button', { name: 'Gráficos' }).click();
     await expect(page.locator('#limitsList')).toContainText(`Acima do limite em ${brl(100)}`);
 
-    await page.getByRole('button', { name: 'Editar' }).click();
+    await page.getByRole('button', { name: 'Editar', exact: true }).click();
     await dialog.getByRole('button', { name: 'Remover limite de Roupas' }).click();
     expect(await app.stored('fin_limits')).toEqual({});
   });

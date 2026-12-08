@@ -40,7 +40,7 @@ function render({ animate = false } = {}) {
 }
 
 // O mascote anima ao abrir, ao trocar de mês e quando algo relevante muda
-const ANIMATE_ON = new Set(['replace', 'tx-add', 'budget', 'month']);
+const ANIMATE_ON = new Set(['replace', 'tx-add', 'tx-edit', 'budget', 'month']);
 store.subscribe((reason) => render({ animate: ANIMATE_ON.has(reason) }));
 
 function switchTab(tab) {
@@ -79,6 +79,7 @@ const actions = {
   day: (el) => toast(dayMessage(store, Number(el.dataset.day))),
   'tx-type': (el) => forms.selectTxType(store, el.dataset.type),
   'tx-delete': (el) => deleteTransaction(el.dataset.id),
+  'tx-edit': (el) => forms.openEditSheet(store, el.dataset.id),
   'bar-mode': (el) => {
     store.ui.barMode = el.dataset.mode;
     setActive(document.querySelectorAll('[data-action="bar-mode"]'), (b) => b.dataset.mode === store.ui.barMode);

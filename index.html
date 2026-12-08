@@ -168,10 +168,11 @@
             <h2 class="card-title">Comparativo</h2>
             <p id="barSubtitle" class="card-sub">Últimos 6 meses</p>
           </div>
-          <div class="seg seg-soft" style="flex-shrink:0" role="group" aria-label="Período do comparativo">
-            <button type="button" data-action="bar-mode" data-mode="meses" id="bm-meses" class="t-accent is-active press" aria-pressed="true">Meses</button>
-            <button type="button" data-action="bar-mode" data-mode="semanas" id="bm-semanas" class="t-accent press" aria-pressed="false">Semanas</button>
-          </div>
+        </div>
+        <div class="seg seg-soft seg-wide seg-bars" role="group" aria-label="Período do comparativo">
+          <button type="button" data-action="bar-mode" data-mode="meses" id="bm-meses" class="t-accent is-active press" aria-pressed="true">Meses</button>
+          <button type="button" data-action="bar-mode" data-mode="semanas" id="bm-semanas" class="t-accent press" aria-pressed="false">Semanas</button>
+          <button type="button" data-action="bar-mode" data-mode="dias" id="bm-dias" class="t-accent press" aria-pressed="false">Dias da semana</button>
         </div>
         <div class="bar-box">
           <canvas id="monthlyBarChart" role="img" aria-label="Comparativo de receitas, despesas e investimentos"></canvas>
@@ -214,17 +215,16 @@
 
   </main>
 
-  <!-- ================= BOTÃO FLUTUANTE (+) ================= -->
-  <button type="button" data-action="open-add" class="fab press" aria-label="Novo lançamento">
-    <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>
-  </button>
-
   <!-- ================= BARRA DE NAVEGAÇÃO ================= -->
   <nav class="bottom-nav" aria-label="Seções">
     <div class="wrap">
       <button type="button" data-action="tab" data-tab="resumo" id="nav-resumo" class="nav-btn is-active" aria-current="page">
         <svg class="i" aria-hidden="true"><use href="#i-wallet"/></svg>
         <span>Resumo</span>
+      </button>
+      <!-- Botão + no centro da barra: nunca cobre o conteúdo -->
+      <button type="button" data-action="open-add" class="fab press" aria-label="Novo lançamento">
+        <svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>
       </button>
       <button type="button" data-action="tab" data-tab="graficos" id="nav-graficos" class="nav-btn">
         <svg class="i" aria-hidden="true"><use href="#i-pie"/></svg>
@@ -272,7 +272,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary press">Salvar lançamento</button>
+          <button type="submit" id="txSubmit" class="btn btn-primary press">Salvar lançamento</button>
         </form>
       </div>
     </div>

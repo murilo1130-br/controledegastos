@@ -20,9 +20,9 @@ export const DEFAULT_CATEGORIES = {
 
 // Cores dos gráficos (ordem fixa, validada para daltonismo sobre o grafite).
 // As 7 maiores categorias ganham uma cor; o restante entra em "Outros" (cinza).
-export const CHART_COLORS = ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF'];
-export const OTHERS_COLOR = '#52525B';
-export const TYPE_COLORS = { receita: '#00A888', despesa: '#EB6263', investimento: '#9887EF' };
+export const CHART_COLORS = ['#4C8DFF', '#FF7A33', '#14C79E', '#F2B01E', '#F25C9C', '#3FCB55', '#A895FF'];
+export const OTHERS_COLOR = '#5F6070';
+export const TYPE_COLORS = { receita: '#14C79E', despesa: '#FF6B6E', investimento: '#A895FF' };
 
 // Humor do mascote pela fração gasta do orçamento (ou da renda, sem orçamento)
 export const MOOD_THRESHOLDS = {

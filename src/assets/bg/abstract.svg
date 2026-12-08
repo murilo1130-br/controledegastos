@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="r1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2F6BFF" stop-opacity="0"/><stop offset=".45" stop-color="#3D7BFF" stop-opacity=".8"/><stop offset="1" stop-color="#8B6CFF" stop-opacity=".7"/></linearGradient>
+<linearGradient id="r2" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#14C79E" stop-opacity="0"/><stop offset=".5" stop-color="#14B8A6" stop-opacity=".55"/><stop offset="1" stop-color="#3D7BFF" stop-opacity=".6"/></linearGradient>
+<radialGradient id="o1"><stop offset="0" stop-color="#3D7BFF" stop-opacity=".75"/><stop offset="1" stop-color="#3D7BFF" stop-opacity="0"/></radialGradient>
+<radialGradient id="o2"><stop offset="0" stop-color="#8B6CFF" stop-opacity=".6"/><stop offset="1" stop-color="#8B6CFF" stop-opacity="0"/></radialGradient>
+<filter id="f" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="28"/></filter>
+</defs>
+<g filter="url(#f)">
+<circle cx="350" cy="60" r="190" fill="url(#o1)"/>
+<circle cx="30" cy="520" r="170" fill="url(#o2)"/>
+<path d="M-60 250 C 70 170, 210 360, 460 210 L 460 290 C 220 430, 80 250, -60 340 Z" fill="url(#r1)"/>
+<path d="M-60 300 C 90 250, 240 400, 460 300 L 460 322 C 240 430, 90 280, -60 322 Z" fill="#9CC0FF" fill-opacity=".3"/>
+<path d="M-60 650 C 110 740, 270 560, 460 640 L 460 700 C 270 620, 120 810, -60 720 Z" fill="url(#r2)"/>
+<circle cx="70" cy="110" r="46" fill="none" stroke="#4C8DFF" stroke-opacity=".45" stroke-width="10"/>
+<circle cx="330" cy="830" r="60" fill="none" stroke="#A895FF" stroke-opacity=".4" stroke-width="12"/>
+</g>
+<g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width="1" vector-effect="non-scaling-stroke"><circle cx="360" cy="40" r="70" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="104" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="138" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="172" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="206" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="240" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="274" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="308" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="342" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="376" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="410" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="444" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="478" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="512" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="546" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="580" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="614" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="648" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="682" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="716" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="750" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="784" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="818" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="852" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="886" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="920" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="954" vector-effect="non-scaling-stroke"/><circle cx="360" cy="40" r="988" vector-effect="non-scaling-stroke"/></g>
+</svg>
