@@ -55,15 +55,15 @@
 
 /* ================= CALENDÁRIO DE GASTOS ================= */
 .heat { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
-.heat-h { font-size: 10px; text-align: center; color: var(--text-3); font-weight: 600; padding-bottom: 2px; }
+.heat-h { font-size: 11px; text-align: center; color: var(--text-2); font-weight: 600; padding-bottom: 2px; }
 .heat-c {
   aspect-ratio: 1; border-radius: 8px; position: relative;
   display: flex; align-items: flex-end; justify-content: flex-end; padding: 3px 5px;
-  font-family: var(--font-mono); font-size: 10px; color: var(--text-3);
-  background: var(--panel);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 600; line-height: 1; color: #D4D4DA;
+  background: var(--panel); border: 1px solid var(--line);
 }
-.heat-c.lv3, .heat-c.lv4 { color: #fff; }
-.heat-c.fut { background: transparent; border: 1px dashed var(--line-2); color: var(--text-3); }
+.heat-c.lv1, .heat-c.lv2, .heat-c.lv3, .heat-c.lv4 { color: #fff; border-color: rgba(255, 255, 255, 0.14); }
+.heat-c.fut { background: transparent; border: 1px dashed var(--line-2); color: var(--text-2); font-weight: 500; }
 .heat-c.today { box-shadow: 0 0 0 2px var(--accent); }
 .heat-legend { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--text-3); }
 .heat-legend span { display: flex; gap: 3px; }

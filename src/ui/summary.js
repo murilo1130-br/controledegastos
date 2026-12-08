@@ -45,14 +45,14 @@ export function renderTopCategories(a) {
 }
 
 const WEEKDAYS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
-const LEVEL_MIX = [0, 30, 55, 78, 100];
+const LEVEL_MIX = [0, 42, 66, 86, 100];
 
 export function renderHeatmap(store) {
   const h = heatmap({ transactions: store.data.transactions, month: store.ui.month, today: store.today() });
   let html = WEEKDAYS.map((d) => `<div class="heat-h" aria-hidden="true">${d}</div>`).join('');
   html += '<div aria-hidden="true"></div>'.repeat(h.firstWeekday);
   for (const c of h.cells) {
-    const bg = c.level && !c.future ? `background:color-mix(in srgb,var(--accent) ${LEVEL_MIX[c.level]}%,var(--panel))` : '';
+    const bg = c.level && !c.future ? `background:color-mix(in srgb,var(--heat) ${LEVEL_MIX[c.level]}%,var(--panel))` : '';
     const cls = `heat-c lv${c.level}${c.future ? ' fut' : ''}${c.isToday ? ' today' : ''}`;
     html += `<button type="button" class="${cls}" style="${bg}" data-action="day" data-day="${c.day}" aria-label="Dia ${c.day}: ${formatCurrency(c.value)}">${c.day}</button>`;
   }

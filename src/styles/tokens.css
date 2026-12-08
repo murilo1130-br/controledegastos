@@ -20,6 +20,7 @@
   --accent: #4C8DFF;          /* linhas, ícones e destaques sobre o grafite */
   --accent-text: #6FA3FF;     /* texto azul pequeno (contraste AA) */
   --accent-strong: #2563EB;   /* botões preenchidos com texto branco */
+  --heat: #2F6BFF;            /* azul do calendário de gastos (branco por cima: 4,5:1 ou mais) */
   --accent-soft: rgba(76, 141, 255, 0.16);
 
   /* Tipos de lançamento (validados para daltonismo sobre o grafite) */
