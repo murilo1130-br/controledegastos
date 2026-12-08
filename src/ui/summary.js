@@ -1,7 +1,7 @@
 // Resumo: saldo do mês, onde mais gastou, calendário de gastos e lista de lançamentos.
 import { CHART_COLORS } from '../config.js';
 import { heatmap } from '../lib/finance.js';
-import { esc, formatCurrency, formatPct, initials, plural, weekdayShort } from '../lib/format.js';
+import { esc, formatCurrency, formatPct, initials, monthTitle, plural, weekdayShort } from '../lib/format.js';
 import { $, icon } from './dom.js';
 
 export function renderBalance(a) {
@@ -57,9 +57,11 @@ export function renderHeatmap(store) {
     html += `<button type="button" class="${cls}" style="${bg}" data-action="day" data-day="${c.day}" aria-label="Dia ${c.day}: ${formatCurrency(c.value)}">${c.day}</button>`;
   }
   $('heatmap').innerHTML = html;
+  $('heatMonthLabel').textContent = monthTitle(store.ui.month);
+  $('heatMonthTotal').textContent = h.total ? `${formatCurrency(h.total)} em despesas` : 'Nenhuma despesa';
   $('heatFacts').innerHTML = `
     <div class="fact"><span class="label label-xs">Dia mais caro</span><b class="num">${h.topDay ? `${String(h.topDay).padStart(2, '0')} · ${formatCurrency(h.topValue)}` : '—'}</b></div>
-    <div class="fact"><span class="label label-xs">Dias sem gastar</span><b class="num">${h.zeroDays} de ${h.elapsed}</b></div>`;
+    <div class="fact"><span class="label label-xs">Dias sem gastar</span><b class="num">${h.elapsed ? `${h.zeroDays} de ${h.elapsed}` : '— (mês futuro)'}</b></div>`;
 }
 
 /** Texto do aviso ao tocar num dia do calendário. */

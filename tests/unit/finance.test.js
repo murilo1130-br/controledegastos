@@ -117,6 +117,23 @@ describe('calendário de gastos', () => {
     expect(h.cells.slice(0, 4).map((c) => c.level)).toEqual([4, 2, 1, 0]);
     expect(h.elapsed).toBe(31);
   });
+  it('mês futuro: todos os dias são futuros e nenhum conta como "sem gastar"', () => {
+    const t = [tx('despesa', 50, 'Aluguel', '2027-01-05')]; // gasto já agendado
+    const h = heatmap({ transactions: t, month: '2027-01', today: '2026-12-08' });
+    expect(h.cells.every((c) => c.future && !c.isToday)).toBe(true);
+    expect(h.elapsed).toBe(0);
+    expect(h.zeroDays).toBe(0);
+    expect(h.total).toBe(50);
+    expect(h.cells[4].level).toBe(4);
+  });
+  it('mês passado: nenhum dia futuro, total do mês', () => {
+    const t = [tx('despesa', 0.1, 'A', '2026-11-03'), tx('despesa', 0.2, 'A', '2026-11-30'), tx('receita', 9, 'B', '2026-11-03')];
+    const h = heatmap({ transactions: t, month: '2026-11', today: '2026-12-08' });
+    expect(h.cells.some((c) => c.future || c.isToday)).toBe(false);
+    expect(h.elapsed).toBe(30);
+    expect(h.zeroDays).toBe(28);
+    expect(h.total).toBe(0.3);
+  });
   it('mês vazio', () => {
     const h = heatmap({ transactions: [], month: '2026-02', today: '2026-12-08' });
     expect(h.cells).toHaveLength(28);

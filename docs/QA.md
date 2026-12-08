@@ -6,9 +6,9 @@ Data: 08/12/2026 (2ª rodada) · Versão: 1.0.0 · Escopo: app web (arquivo úni
 
 | | |
 |---|---|
-| Achados | **26** (2 críticos, 4 altos, 12 médios, 8 baixos) |
-| Corrigidos | **26** |
-| Testes automatizados | **187**: 84 unitários + 103 de ponta a ponta, todos passando |
+| Achados | **27** (2 críticos, 4 altos, 13 médios, 8 baixos) |
+| Corrigidos | **27** |
+| Testes automatizados | **190**: 86 unitários + 104 de ponta a ponta, todos passando |
 | Cobertura da lógica | 99,7% das linhas, 92% dos desvios (mínimo exigido: 90% / 85%) |
 | Dependências | `npm audit`: 0 vulnerabilidades |
 
@@ -73,10 +73,12 @@ Severidade: **Crítica** (perda de dados ou app inutilizável), **Alta** (segura
 | 24 | Média | Layout | O cabeçalho fixo era semitransparente: o texto que rolava por baixo aparecia por trás dele. | Corrigido: cabeçalho e barra inferior opacos, com desfoque | — |
 | 25 | Média | Layout | Em telas estreitas, o seletor Meses/Semanas espremia o título do Comparativo (subtítulo em até 4 linhas). | Corrigido: o seletor fica abaixo do título, em largura total | `responsive.spec.js` |
 | 26 | Baixa | Layout | Em 320 px, os quadros "Dia mais caro" e "Dias sem gastar" do calendário quebravam o texto no meio do valor. | Corrigido: um embaixo do outro em telas estreitas | `responsive.spec.js` |
+| 27 | Média | Cálculo | No calendário de um mês futuro, todos os dias contavam como "sem gastar" (ex.: 31 de 31), e o cartão não dizia qual mês estava mostrando. | Corrigido: mês futuro não conta dias sem gasto; o calendário mostra o mês, o total de despesas e setas para trocar de mês | `finance.test.js`, `transactions.spec.js` |
 
 ## Novidades desta rodada
 
 - **Editar lançamento:** tocar num lançamento abre a janela já preenchida; dá para trocar valor, tipo, categoria, data e observação. O item mantém o mesmo id. Se a categoria tiver sido apagada, ela continua disponível na edição.
+- **Calendário de outros meses:** o cartão mostra o mês e o total de despesas, com setas para ir e voltar (as setas mudam o mês do app inteiro, igual ao seletor do topo).
 - **Comparativo por dia da semana:** terceiro modo do primeiro gráfico. Soma o mês selecionado de domingo a sábado; a dica de cada barra diz quantas vezes aquele dia aparece no mês.
 - **Visual:** fundo abstrato (formas desfocadas em azul, violeta e verde-água, com anéis finos nítidos), contornos mais fortes nos cartões e cores mais vivas. O contraste continua dentro do WCAG AA (verificado pelo axe).
 

@@ -133,6 +133,15 @@
               <p class="card-sub">Quanto mais forte o azul, mais você gastou no dia</p>
             </div>
           </div>
+          <!-- Mês do calendário: as setas trocam o mês do app inteiro (o mesmo do topo) -->
+          <div class="heat-month">
+            <button type="button" data-action="month-prev" class="icon-btn icon-btn-sm press" aria-label="Voltar um mês"><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+            <div class="heat-month-info">
+              <b id="heatMonthLabel"></b>
+              <span id="heatMonthTotal" class="num"></span>
+            </div>
+            <button type="button" data-action="month-next" class="icon-btn icon-btn-sm press" aria-label="Avançar um mês"><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+          </div>
           <div id="heatmap" class="heat"></div>
           <div class="heat-legend">
             <span style="display:inline">Menos</span>

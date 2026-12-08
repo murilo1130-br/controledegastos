@@ -148,6 +148,37 @@ test.describe('lançamentos', () => {
     await expect(page.locator('.tx')).toContainText('Padaria');
   });
 
+  test('calendário mostra outros meses com seus gastos (setas do calendário ou do topo)', async ({ app, page }) => {
+    await app.open({ transactions: [tx('despesa', 80, 'Luz', '2026-11-03'), tx('despesa', 20, 'Uber', '2026-11-03'), tx('despesa', 5, 'Uber', `${MONTH}-02`), tx('despesa', 1500, 'Aluguel', '2027-01-05')] });
+    const label = page.locator('#heatMonthLabel');
+    const total = page.locator('#heatMonthTotal');
+    const facts = page.locator('#heatFacts');
+    await expect(label).toHaveText('Dezembro de 2026');
+    await expect(total).toHaveText(`${brl(5)} em despesas`);
+    await expect(page.locator('.heat-c.today')).toHaveText('8');
+
+    await page.getByRole('button', { name: 'Voltar um mês' }).click();
+    await expect(label).toHaveText('Novembro de 2026');
+    await expect(page.locator('#currentMonthLabel')).toHaveText(/novembro · 2026/i); // o app inteiro acompanha
+    await expect(total).toHaveText(`${brl(100)} em despesas`);
+    await expect(page.locator('.heat-c')).toHaveCount(30);
+    await expect(page.locator('.heat-c.fut')).toHaveCount(0);
+    await expect(page.locator('.heat-c.today')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: `Dia 3: ${brl(100)}` })).toHaveClass(/lv4/);
+    await expect(facts).toContainText(`03 · ${brl(100)}`);
+    await expect(facts).toContainText('29 de 30');
+
+    await page.getByRole('button', { name: 'Avançar um mês' }).click();
+    await page.getByRole('button', { name: 'Próximo mês' }).click();
+    await expect(label).toHaveText('Janeiro de 2027');
+    await expect(page.locator('.heat-c.fut')).toHaveCount(31);
+    await expect(total).toHaveText(`${brl(1500)} em despesas`);
+    await expect(facts).toContainText('— (mês futuro)');
+
+    await page.getByRole('button', { name: 'Avançar um mês' }).click();
+    await expect(total).toHaveText('Nenhuma despesa');
+  });
+
   test('toque num dia do calendário mostra o total daquele dia', async ({ app, page }) => {
     await app.open({ transactions: [tx('despesa', 30, 'Uber', `${MONTH}-06`), tx('despesa', 12.5, 'Padaria', `${MONTH}-06`)] });
     await page.getByRole('button', { name: `Dia 6: ${brl(42.5)}` }).click();

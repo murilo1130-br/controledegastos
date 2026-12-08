@@ -82,21 +82,21 @@ export function analyzeMonth({ transactions, budget, limits, month, today }) {
  */
 export function heatmap({ transactions, month, today }) {
   const { year, month: m, days } = monthParts(month);
-  const isCurrent = today.slice(0, 7) === month;
-  const todayDay = Number(today.slice(8, 10));
   const daily = new Array(days + 1).fill(0);
   for (const t of transactions) {
     if (t.type === 'despesa' && t.date.startsWith(month)) daily[Number(t.date.slice(8, 10))] += toCents(t.amount);
   }
   const max = Math.max(...daily);
   const cells = [];
+  let elapsed = 0; // dias do mês que já passaram (até hoje): 0 num mês futuro, todos num mês passado
   for (let d = 1; d <= days; d++) {
     const v = daily[d];
+    const date = `${month}-${String(d).padStart(2, '0')}`;
+    if (date <= today) elapsed++;
     // raiz quadrada: um único gasto grande não apaga os pequenos
     const level = v > 0 && max > 0 ? Math.min(4, 1 + Math.floor(Math.sqrt(v / max) * 3.999)) : 0;
-    cells.push({ day: d, value: v / 100, level, future: isCurrent && d > todayDay, isToday: isCurrent && d === todayDay });
+    cells.push({ day: d, value: v / 100, level, future: date > today, isToday: date === today });
   }
-  const elapsed = isCurrent ? todayDay : days;
   let topDay = 0;
   for (let d = 1; d <= days; d++) if (daily[d] > (daily[topDay] || 0)) topDay = d;
   let zeroDays = 0;
@@ -106,6 +106,7 @@ export function heatmap({ transactions, month, today }) {
     firstWeekday: new Date(year, m - 1, 1).getDay(),
     topDay,
     topValue: topDay ? daily[topDay] / 100 : 0,
+    total: daily.reduce((a, b) => a + b, 0) / 100,
     zeroDays,
     elapsed,
   };
