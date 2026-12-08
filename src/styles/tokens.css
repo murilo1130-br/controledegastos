@@ -3,7 +3,7 @@
   /* Superfícies (grafite) */
   --bg: #0A0B0E;
   --surface: #15161B;
-  --surface-glass: rgba(21, 22, 27, 0.8); /* cartões: deixam o fundo aparecer de leve */
+  --surface-glass: rgba(21, 22, 27, 0.95); /* cartões: quase opacos, o fundo só tinge de leve */
   --panel: #1D1E24;
   --sheet: #17171A;
   --charcoal: #232328;
