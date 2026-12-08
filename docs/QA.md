@@ -8,7 +8,7 @@ Data: 08/12/2026 (2ª rodada) · Versão: 1.0.0 · Escopo: app web (arquivo úni
 |---|---|
 | Achados | **27** (2 críticos, 4 altos, 13 médios, 8 baixos) |
 | Corrigidos | **27** |
-| Testes automatizados | **190**: 86 unitários + 104 de ponta a ponta, todos passando |
+| Testes automatizados | **193**: 86 unitários + 107 de ponta a ponta, todos passando |
 | Cobertura da lógica | 99,7% das linhas, 92% dos desvios (mínimo exigido: 90% / 85%) |
 | Dependências | `npm audit`: 0 vulnerabilidades |
 
@@ -19,7 +19,7 @@ Os testes rodam a cada push (workflow **Qualidade**). O APK só é gerado se lin
 | Tipo | Ferramenta | Arquivos | O que cobre |
 |---|---|---|---|
 | Unitário | Vitest | `tests/unit/` | Cálculos (centavos, totais, limites, humor do mascote), datas, formatação pt-BR, validação de backup, armazenamento com e sem Android |
-| Funcional E2E | Playwright | `transactions`, `mascot-settings`, `backup`, `charts`, `navigation` | Fluxos completos como o usuário faz: lançar, editar, filtrar, excluir e desfazer, orçamento, limites, categorias, exportar e importar, comparativo por meses, semanas e dias da semana |
+| Funcional E2E | Playwright | `transactions`, `mascot-settings`, `backup`, `charts`, `navigation`, `intro` | Fluxos completos como o usuário faz: lançar, editar, filtrar, excluir e desfazer, orçamento, limites, categorias, exportar e importar, comparativo por meses, semanas e dias da semana |
 | Acessibilidade | axe-core (WCAG 2.1 A/AA) | `a11y.spec.js` | As 4 telas principais; zoom; teclado e foco (em `navigation`) |
 | Responsivo | Playwright | `responsive.spec.js` | 6 larguras de 320 a 1920 px, sem rolagem lateral, janelas dentro da tela, menu inferior e lateral; **detector de textos sobrepostos** em 320, 360 e 412 px; prints anexados ao relatório |
 | Segurança | Playwright | `security-offline.spec.js` | Injeção de código por descrição, categoria, limite e id; CSP bloqueia script injetado |
@@ -33,7 +33,7 @@ Os testes de ponta a ponta rodam no build final (`dist/index.html`), com data fi
 
 | Medida | Resultado | Limite do teste |
 |---|---|---|
-| Tamanho do app (arquivo único) | 498 KB (248 KB comprimido) | 600 KB / 280 KB |
+| Tamanho do app (arquivo único) | 534 KB (277 KB comprimido; inclui os fundos e a abertura) | 600 KB / 280 KB |
 | Abrir com 5.000 lançamentos | 235 ms | 2 s |
 | Trocar de mês | 151 ms | 500 ms |
 | Abrir a aba Gráficos | 177 ms | 1,5 s |
@@ -80,7 +80,8 @@ Severidade: **Crítica** (perda de dados ou app inutilizável), **Alta** (segura
 - **Editar lançamento:** tocar num lançamento abre a janela já preenchida; dá para trocar valor, tipo, categoria, data e observação. O item mantém o mesmo id. Se a categoria tiver sido apagada, ela continua disponível na edição.
 - **Calendário de outros meses:** o cartão mostra o mês e o total de despesas, com setas para ir e voltar (as setas mudam o mês do app inteiro, igual ao seletor do topo).
 - **Comparativo por dia da semana:** terceiro modo do primeiro gráfico. Soma o mês selecionado de domingo a sábado; a dica de cada barra diz quantas vezes aquele dia aparece no mês.
-- **Visual:** fundo abstrato (formas desfocadas em azul, violeta e verde-água, com anéis finos nítidos), contornos mais fortes nos cartões e cores mais vivas. O contraste continua dentro do WCAG AA (verificado pelo axe).
+- **Visual:** fundo **aurora** (arco de luz azul, brilho dourado e estrelas), com uma versão paisagem para telas largas; cartões **opacos**, contornos mais fortes e cores mais vivas. O contraste continua dentro do WCAG AA (verificado pelo axe).
+- **Abertura animada (~1,5 s):** o arco de aurora se abre, o mascote pula, três moedas saltam e o nome do app aparece; depois a tela some e o conteúdo sobe. Não bloqueia toques (dá para usar o app durante a abertura), é ignorada por leitores de tela e não aparece para quem pediu movimento reduzido no sistema. Testada em `intro.spec.js`; nos demais testes ela é desligada para começarem com a tela pronta.
 
 ## Riscos que continuam
 

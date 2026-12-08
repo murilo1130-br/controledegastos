@@ -141,6 +141,17 @@ async function setupNative() {
 }
 
 // ---------- Início ----------
+/** Abertura: sai do DOM quando a animação termina (na hora, com movimento reduzido). */
+function playIntro() {
+  const intro = $('intro');
+  if (!intro) return;
+  const done = () => intro.remove();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  document.documentElement.classList.add('intro-play');
+  intro.addEventListener('animationend', (e) => { if (e.target === intro) done(); });
+  setTimeout(done, 3000); // garantia, se a animação não rodar
+}
+
 async function start() {
   const raw = await storage.load();
   const { state } = sanitizeState(raw);
@@ -152,4 +163,5 @@ async function start() {
   document.documentElement.dataset.ready = 'true';
 }
 
+playIntro();
 start();

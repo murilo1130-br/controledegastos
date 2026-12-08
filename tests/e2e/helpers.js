@@ -16,7 +16,17 @@ export const brl = (n) => n.toLocaleString('pt-BR', { style: 'currency', currenc
  * Uso: test('...', async ({ app }) => { await app.open({ transactions: [...], budget: 3000 }) })
  */
 export const test = base.extend({
-  app: async ({ page }, use) => {
+  /** Abertura animada: desligada por padrão (os testes começam com a tela pronta); intro.spec.js a liga. */
+  intro: [false, { option: true }],
+  app: async ({ page, intro }, use) => {
+    if (!intro) {
+      await page.addInitScript(() => {
+        new MutationObserver((_, obs) => {
+          const el = document.getElementById('intro');
+          if (el) { el.remove(); obs.disconnect(); }
+        }).observe(document, { childList: true, subtree: true });
+      });
+    }
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });

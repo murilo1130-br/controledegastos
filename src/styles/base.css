@@ -16,10 +16,14 @@ body {
   user-select: none;
 }
 body.no-scroll { overflow: hidden; }
-/* Fundo abstrato fixo (já vem desfocado no SVG: o navegador desenha uma vez só e não refaz ao rolar) */
+/* Fundo aurora fixo (imagem já desfocada: o navegador desenha uma vez só e não refaz ao rolar).
+   Retrato no celular; versão paisagem em telas largas. */
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background: url('../assets/bg/abstract.svg') center top / cover no-repeat;
+  background: #04050A url('../assets/bg/aurora.webp') center top / cover no-repeat;
+}
+@media (min-aspect-ratio: 4/5) {
+  body::before { background-image: url('../assets/bg/aurora-paisagem.webp'); }
 }
 input, select { -webkit-user-select: text; user-select: text; }
 button, input, select { font: inherit; color: inherit; }

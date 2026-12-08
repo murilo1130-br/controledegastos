@@ -1,6 +1,6 @@
 # Minhas Finanças — controle de gastos
 
-App de controle de gastos pessoal. O mesmo código vira **site** e **app Android** ([Capacitor](https://capacitorjs.com)). O build gera um **único arquivo** (`dist/index.html`, ~500 KB) com tudo dentro: fontes, imagens, gráficos. Ele funciona sem internet e até aberto direto do disco.
+App de controle de gastos pessoal. O mesmo código vira **site** e **app Android** ([Capacitor](https://capacitorjs.com)). O build gera um **único arquivo** (`dist/index.html`, ~540 KB) com tudo dentro: fontes, imagens, gráficos. Ele funciona sem internet e até aberto direto do disco.
 
 ## Onde ficam os dados
 
@@ -19,7 +19,7 @@ App de controle de gastos pessoal. O mesmo código vira **site** e **app Android
 | `src/lib/` | Lógica pura, sem tela: contas em centavos, datas, humor do mascote, validação de backup, armazenamento |
 | `src/ui/` | Desenho de cada parte da tela: resumo, gráficos, mascote, janelas, formulários |
 | `src/styles/` | CSS dividido por área; as cores ficam em `tokens.css` |
-| `src/assets/` | Fontes, imagens do mascote e o fundo abstrato (`bg/abstract.svg`) |
+| `src/assets/` | Fontes, imagens do mascote e o fundo aurora (`bg/aurora.webp` e a versão paisagem) |
 | `tests/unit/` | Testes da lógica (Vitest) |
 | `tests/e2e/` | Testes de ponta a ponta (Playwright) |
 | `docs/QA.md` | Relatório da auditoria de qualidade |
