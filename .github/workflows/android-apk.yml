@@ -26,7 +26,7 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - uses: android-actions/setup-android@v3
+      # O Android SDK já vem instalado nos servidores do GitHub (ANDROID_HOME)
 
       - name: Instalar dependências
         run: npm ci
