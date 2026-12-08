@@ -1,0 +1,27 @@
+{
+  "name": "controle-de-gastos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Controle de gastos pessoal (web + app Android via Capacitor)",
+  "scripts": {
+    "build": "node scripts/build-www.mjs",
+    "sync": "npm run build && npx cap sync android",
+    "assets": "npx @capacitor/assets generate --android --assetPath resources --iconBackgroundColor '#0C0C0E' --iconBackgroundColorDark '#0C0C0E' --splashBackgroundColor '#0C0C0E' --splashBackgroundColorDark '#0C0C0E'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/space-grotesk": "^5.3.1",
+    "chart.js": "^4.4.1"
+  }
+}

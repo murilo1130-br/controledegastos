@@ -9,10 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Controle Financeiro</title>
 
-  <!-- Fontes (só os pesos usados, para carregar rápido no celular) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap" />
+  <!-- Fontes embutidas (só os pesos usados): o app funciona sem internet -->
+  <link rel="stylesheet" href="assets/fonts/fonts.css" />
 
   <!--
     Tema "Grafite & Azul".
@@ -882,7 +880,8 @@
 
         <!-- Exportar / Importar Backup -->
         <div class="divider">
-          <span class="label section-title" style="display:block;margin-bottom:10px">Backup (celular ↔ PC)</span>
+          <span class="label section-title" style="display:block;margin-bottom:6px">Backup</span>
+          <p class="box-sub">No app Android, seus dados também entram no backup automático do Google. Exporte um arquivo para guardar uma cópia ou levar para outro aparelho.</p>
           <div class="grid-2" style="gap:8px">
             <button onclick="exportBackup()" class="btn btn-ghost press">
               <svg class="i i-sm"><use href="#i-download"/></svg> Exportar
@@ -900,6 +899,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- ================= LÓGICA JAVASCRIPT ================= -->
+  <!-- capacitor-runtime -->
   <script>
     // 1. CATEGORIAS EXTRAÍDAS DA SUA PLANILHA
     const DEFAULT_CATEGORIES = {
@@ -922,7 +922,7 @@
     const CHART_COLORS = ['#338CED', '#E76624', '#00A888', '#D28E05', '#E24D8B', '#0AAC23', '#9887EF'];
     const OTHERS_COLOR = '#52525B';
     const TYPE_COLORS = { receita: '#00A888', despesa: '#EB6263', investimento: '#9887EF' };
-    const CHART_JS_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
+    const CHART_JS_URL = 'assets/vendor/chart.umd.min.js'; // cópia local do Chart.js 4.4.1
 
     // Imagens do mascote (WebP pequeno embutido, sem download extra)
     const MASCOT = {
@@ -932,11 +932,58 @@
       critico: 'data:image/webp;base64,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'
     };
 
-    // 2. ESTADO DA APLICAÇÃO (PERSISTIDO NO LOCALSTORAGE)
-    let transactions = JSON.parse(localStorage.getItem('fin_transactions')) || [];
-    let categories = JSON.parse(localStorage.getItem('fin_categories')) || DEFAULT_CATEGORIES;
-    let budget = Number(localStorage.getItem('fin_budget')) || 0;          // orçamento mensal de despesas
-    let limits = JSON.parse(localStorage.getItem('fin_limits')) || {};     // { categoria: limite }
+    // 2. ARMAZENAMENTO
+    // Navegador: localStorage. App Android: armazenamento nativo do aparelho (Preferences),
+    // que entra no backup automático do Google. O localStorage fica como cópia local.
+    const STORE_KEYS = ['fin_transactions', 'fin_categories', 'fin_budget', 'fin_limits'];
+    const IS_NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const Native = IS_NATIVE ? {
+      Preferences: Capacitor.registerPlugin('Preferences'),
+      Filesystem: Capacitor.registerPlugin('Filesystem'),
+      Share: Capacitor.registerPlugin('Share'),
+      App: Capacitor.registerPlugin('App'),
+    } : null;
+
+    function parseJSON(text, fallback) {
+      if (text == null) return fallback;
+      try { const v = JSON.parse(text); return v == null ? fallback : v; } catch { return fallback; }
+    }
+
+    // Lê os dados salvos. No app, na primeira abertura, copia o que havia no localStorage.
+    async function loadStored() {
+      const raw = {};
+      STORE_KEYS.forEach(k => { raw[k] = localStorage.getItem(k); });
+      if (Native) {
+        try {
+          const got = await Promise.all(STORE_KEYS.map(key => Native.Preferences.get({ key })));
+          if (got.some(g => g.value != null)) {
+            STORE_KEYS.forEach((k, i) => { raw[k] = got[i].value; });
+          } else {
+            await Promise.all(STORE_KEYS.filter(k => raw[k] != null).map(k => Native.Preferences.set({ key: k, value: raw[k] })));
+          }
+        } catch (e) {
+          console.warn('Armazenamento nativo indisponível, usando o local', e);
+        }
+      }
+      return raw;
+    }
+
+    // Gravações nativas em fila, para nunca sobrescrever um dado novo com um antigo
+    let nativeWrites = Promise.resolve();
+    function writeStored(values) {
+      Object.entries(values).forEach(([k, v]) => localStorage.setItem(k, v));
+      if (Native) {
+        nativeWrites = nativeWrites
+          .then(() => Promise.all(Object.entries(values).map(([key, value]) => Native.Preferences.set({ key, value }))))
+          .catch(e => { console.warn(e); toast('Não foi possível salvar no aparelho'); });
+      }
+    }
+
+    // 3. ESTADO DA APLICAÇÃO
+    let transactions = [];
+    let categories = DEFAULT_CATEGORIES;
+    let budget = 0;       // orçamento mensal de despesas
+    let limits = {};      // { categoria: limite }
     let selectedMonth = todayISO().slice(0, 7); // Formato YYYY-MM
     let currentTxType = 'despesa';
     let currentChartType = 'despesa';
@@ -946,9 +993,25 @@
     let donutChartInstance = null;
     let barChartInstance = null;
 
-    // 3. INICIALIZAÇÃO
-    function init() {
+    // 4. INICIALIZAÇÃO
+    async function init() {
+      const raw = await loadStored();
+      transactions = parseJSON(raw.fin_transactions, []);
+      categories = parseJSON(raw.fin_categories, DEFAULT_CATEGORIES);
+      budget = Number(raw.fin_budget) || 0;
+      limits = parseJSON(raw.fin_limits, {});
+      if (Native) setupNativeApp();
       renderAll(true);
+    }
+
+    // Botão "voltar" do Android: fecha a janela aberta, depois volta ao Resumo, depois minimiza
+    function setupNativeApp() {
+      Native.App.addListener('backButton', () => {
+        if (!document.getElementById('addModal').hidden) closeAddModal();
+        else if (!document.getElementById('settingsModal').hidden) closeSettingsModal();
+        else if (isChartsTabOpen()) switchTab('resumo');
+        else Native.App.minimizeApp();
+      });
     }
 
     function renderAll(animateMascot) {
@@ -963,10 +1026,12 @@
     }
 
     function saveState() {
-      localStorage.setItem('fin_transactions', JSON.stringify(transactions));
-      localStorage.setItem('fin_categories', JSON.stringify(categories));
-      localStorage.setItem('fin_budget', String(budget || 0));
-      localStorage.setItem('fin_limits', JSON.stringify(limits));
+      writeStored({
+        fin_transactions: JSON.stringify(transactions),
+        fin_categories: JSON.stringify(categories),
+        fin_budget: String(budget || 0),
+        fin_limits: JSON.stringify(limits),
+      });
     }
 
     function formatCurrency(val) {
@@ -1522,7 +1587,7 @@
           renderCategoryDonut();
           renderMonthlyBarChart();
         })
-        .catch(() => toast('Sem conexão para carregar os gráficos'));
+        .catch(() => toast('Não foi possível carregar os gráficos'));
     }
 
     function renderCategoryDonut() {
@@ -1807,13 +1872,24 @@
       renderLimitsManager();
     }
 
-    function exportBackup() {
+    async function exportBackup() {
       const dataStr = JSON.stringify({ transactions, categories, budget, limits }, null, 2);
+      const fileName = `backup-financas-${todayISO()}.json`;
+      if (Native) {
+        // No app não existe "download": grava o arquivo e abre o menu de compartilhar do Android
+        try {
+          const { uri } = await Native.Filesystem.writeFile({ path: fileName, data: dataStr, directory: 'CACHE', encoding: 'utf8' });
+          await Native.Share.share({ title: 'Backup — Minhas Finanças', dialogTitle: 'Salvar ou enviar o backup', files: [uri] });
+        } catch (e) {
+          if (!/cancel/i.test((e && e.message) || '')) toast('Não foi possível exportar o backup');
+        }
+        return;
+      }
       const blob = new Blob([dataStr], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `backup-financas-${todayISO()}.json`;
+      a.download = fileName;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }

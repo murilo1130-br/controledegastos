@@ -1,0 +1,13 @@
+{
+  "appId": "com.controledegastos.app",
+  "appName": "Minhas Finanças",
+  "webDir": "www",
+  "backgroundColor": "#0C0C0E",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover",
+      "style": "DARK"
+    }
+  }
+}
