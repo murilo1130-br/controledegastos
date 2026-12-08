@@ -1,0 +1,45 @@
+# Gera o APK do app a cada push (e sob demanda, na aba Actions).
+# O arquivo fica em: Actions → execução → Artifacts → "minhas-financas-apk".
+name: APK Android
+
+on:
+  push:
+    paths-ignore:
+      - 'README.md'
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Montar o app e copiar para o projeto Android
+        run: npm run sync
+
+      - name: Compilar o APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minhas-financas-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
